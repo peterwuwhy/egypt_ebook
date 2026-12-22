@@ -4,7 +4,8 @@
 
 - 開啟：https://peterwuwhy.github.io/egypt_ebook/
 - 備份：`egypt-guide.epub`，可用 iPhone「書籍」開啟
-- 原始內容在 `source/`。在該資料夾執行 `node build.mjs` 會產生 `site/`，複製到根目錄即可更新。
+- 原始內容在 `source/`。在該資料夾執行 `node build.mjs` 更新網頁、`python3 epub.py` 更新電子書、`python3 tests/test.py` 測試
+- 想用同一套架構做別的目的地：`source/docs/new-destination.md`
 
 ## 地圖資料
 

@@ -18,20 +18,22 @@ svg=lambda s:re.sub(r' (tabindex|data-\w+)="[^"]*"','',s).replace('<svg','<svg x
 pages=[]
 def pg(i,t,b):pages.append((i,t,b))
 wd=lambda d:'一二三四五六日'[datetime.date.fromisoformat(d).weekday()]
-pg('cover','埃及旅遊書','<h1>埃及旅遊書</h1><p class="lead">2026/12/23 到 2027/1/6，15 天。</p><p>這是離線備份版，內容和主畫面網頁版相同。長按文字可以畫線和加筆記，目錄可以直接跳到每一天或每個景點。</p>'+f'<figure>{svg(D["routeMap"])}<figcaption>實線是車程，虛線是飛機，藍綠粗線是尼羅河。</figcaption></figure>')
+pg('cover',D['book']['title'],'<h1>埃及旅遊書</h1><p class="lead">2026/12/23 到 2027/1/6，15 天。</p><p>這是離線備份版，內容和主畫面網頁版相同。長按文字可以畫線和加筆記，目錄可以直接跳到每一天或每個景點。</p>'+f'<figure>{svg(D["routeMap"])}<figcaption>實線是車程，虛線是飛機，藍綠粗線是尼羅河。</figcaption></figure>')
 for d in T['days']:
-    m=d['date'][5:].replace('-','/').lstrip('0');b=pic(D['dayArt'][d['d']])+f'<h1>第 {d["d"]} 天　{e(d["title"])}</h1><p class="en">{m}（{wd(d["date"])}）</p><p class="lead">{e(d["note"])}</p>'
+    m=d['date'][5:].replace('-','/').lstrip('0');b=pic(D['book']['dayArt'][d['d']])+f'<h1>第 {d["d"]} 天　{e(d["title"])}</h1><p class="en">{m}（{wd(d["date"])}）</p><p class="lead">{e(d["note"])}</p>'
     if d['sites']:b+='<h2>今天的景點</h2><ul>'+''.join(f'<li><a href="s-{i}.xhtml">{e(S[i]["name"])}</a>：{e(S[i]["line"])}</li>' for i in d['sites'])+'</ul>'
     if d['acts']:b+='<h2>體驗與安全</h2>'+ul(d['acts'])
     b+='<h2>交通</h2>'+ul(d['move'])+f'<h2>餐食與住宿</h2><ul><li>早餐：{e(d["meals"][0])}</li><li>午餐：{e(d["meals"][1])}</li><li>晚餐：{e(d["meals"][2])}</li><li>住宿：{e(d["hotel"])}</li></ul>'
     pg(f'd-{d["d"]:02}',f'第 {d["d"]} 天　{d["title"]}',b)
 for s in D['sites']:
-    b=f'<h1>{e(s["name"])}</h1><p class="en">{e(s["en"])}，{e(s["city"])}，<a href="d-{s["days"][0]:02}.xhtml">第 {s["days"][0]} 天</a></p><p class="lead">{e(s["line"])}</p>{pic("a:"+s["id"])}{pic(s["id"]+":h")}<table>{"".join(f"<tr><td>{e(a)}</td><td>{e(v)}</td></tr>" for a,v in MORE[s["id"]]["facts"])}</table><h2>到現場看什麼</h2>'
+    b=f'<h1>{e(s["name"])}</h1><p class="en">{e(s["en"])}，{e(s["city"])}，<a href="d-{s["days"][0]:02}.xhtml">第 {s["days"][0]} 天</a></p><p class="lead">{e(s["line"])}</p>{pic("a:"+s["id"])}{pic(s["id"]+":h")}<table>{"".join(f"<tr><td>{e(a)}</td><td>{e(v)}</td></tr>" for a,v in MORE[s["id"]]["facts"])}</table><h2>30 秒看懂</h2>{ul([a+"："+v for a,v in zip(["這是什麼","為什麼重要","只看一樣"],D["tour"][s["id"]]["quick"])])}<h2>到現場看什麼</h2>'
     mp=D['maps'].get(s['id']);num=set(mp['pins'] if mp else [])|({1,2,3,4} if s.get('plan') else set())
     if mp:b+=f'<figure>{svg(mp["svg"])}<figcaption>{e(mp["note"])}地圖資料 © OpenStreetMap contributors。</figcaption></figure>'
     if s.get('plan'):b+=f'<figure class="dg">{svg(D["diagrams"][s["plan"]])}<figcaption>古夫金字塔內部剖面，依公尺換算比例。</figcaption></figure>'
     for n_,x in enumerate(s['see']):
         k_=s['id']+':'+str(n_);b+=f'<h3>{str(n_+1)+". " if n_+1 in num else ""}{e(x[0])}</h3><p><span class="w">{e(x[1])}</span><br/>{e(x[2])}</p>'+pic(k_)+pic(k_+'b')
+    b+='<h2>隱藏看點</h2>'
+    for n_,(t_,w_,x_,r_) in enumerate(D['tour'][s['id']]['hidden']):b+=f'<h3>{e(t_)}</h3>{pic("h:"+s["id"]+":"+str(n_))}<p><span class="w">{e(w_)}</span><br/>{e(x_)}</p><p class="src">來源：'+'、'.join(f'<a href="{e(D["sources"][k][1])}">{e(D["sources"][k][0])}</a>' for k in r_)+'</p>'
     b+='<h2>歷史故事</h2>'+''.join(f'<p>{e(p)}</p>' for p in s['story'])+'<h2>再多知道一點</h2>'+''.join(f'<h3>{e(a)}</h3><p>{e(v)}</p>' for a,v in MORE[s['id']]['more'])
     b+=pic('a:'+s['id']+'2')+pic('a:'+s['id']+'3')
     if s.get('myth'):b+=f'<div class="box"><h3>傳說與爭議</h3><p>{e(s["myth"])}</p></div>'
@@ -53,11 +55,11 @@ A=[p for p in pages if p[0][:2]=='d-'];Bz=[p for p in pages if p[0][:2]=='s-']
 nav=f'<nav epub:type="toc"><h1>目錄</h1><ol><li><a href="cover.xhtml">開始</a></li><li><a href="d-01.xhtml">每日行程</a>{li(A)}</li><li><a href="s-old-cairo.xhtml">31 個景點</a>{li(Bz)}</li><li><a href="gods.xhtml">圖鑑</a>{li([p for p in pages if p[0] in("gods","kings","walls") or p[0][:2]=="c-"])}</li><li><a href="tools.xhtml">航班與實用資訊</a></li><li><a href="credits.xhtml">圖片來源</a></li></ol></nav>'
 now=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 man=''.join(f'<item id="i{f[:-4]}" href="img/{f}" media-type="image/jpeg"/>' for f in sorted(used))+''.join(f'<item id="{i}" href="{i}.xhtml" media-type="application/xhtml+xml"{" properties=%ssvg%s"%(chr(34),chr(34)) if "<svg" in b else ""}/>' for i,_,b in pages)
-opf=f'<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="zh-Hant-TW"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:uuid:6f1d1c1e-15da-4e27-9c1f-202612230015</dc:identifier><dc:title>埃及旅遊書</dc:title><dc:language>zh-Hant-TW</dc:language><meta property="dcterms:modified">{now}</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="style.css" media-type="text/css"/><item id="img" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>{man}</manifest><spine><itemref idref="cover"/><itemref idref="nav"/>{"".join(f"<itemref idref={chr(34)}{i}{chr(34)}/>" for i,_,_ in pages[1:])}</spine></package>'
+opf=f'<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="zh-Hant-TW"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:uuid:6f1d1c1e-15da-4e27-9c1f-202612230015</dc:identifier><dc:title>{D["book"]["title"]}</dc:title><dc:language>zh-Hant-TW</dc:language><meta property="dcterms:modified">{now}</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="style.css" media-type="text/css"/><item id="img" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>{man}</manifest><spine><itemref idref="cover"/><itemref idref="nav"/>{"".join(f"<itemref idref={chr(34)}{i}{chr(34)}/>" for i,_,_ in pages[1:])}</spine></package>'
 from PIL import Image,ImageDraw,ImageFont
 im=Image.open('../img/a_giza.jpg').convert('RGB');w=int(im.height*1200/1150);x=int(im.width*.485-w/2);cv=Image.new('RGB',(1200,1800),'#12305c');cv.paste(im.crop((x,0,x+w,im.height)).resize((1200,1150),Image.LANCZOS),(0,0))
 b=Image.open('../img/o_lotus.jpg').convert('RGB');b=b.resize((150,round(b.height*150/b.width)),Image.LANCZOS);[cv.paste(b,(q*150,1150)) for q in range(8)]
-d=ImageDraw.Draw(cv);d.text((600,1530),'埃及旅遊書',font=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc',170),fill='#fff',anchor='mm');d.text((600,1690),'2026/12/23 到 2027/1/6',font=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',56),fill='#edb84a',anchor='mm')
+d=ImageDraw.Draw(cv);d.text((600,1530),D['book']['title'],font=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc',170),fill='#fff',anchor='mm');d.text((600,1690),'2026/12/23 到 2027/1/6',font=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',56),fill='#edb84a',anchor='mm')
 cv.save('/tmp/cover.jpg',quality=88);png=open('/tmp/cover.jpg','rb').read()
 with zipfile.ZipFile('../egypt-guide.epub','w',zipfile.ZIP_DEFLATED) as z:
     z.writestr('mimetype','application/epub+zip',zipfile.ZIP_STORED)
