@@ -1,0 +1,5 @@
+data.json
+__pycache__/
+source/site/
+source/icon.svg
+source/*.epub

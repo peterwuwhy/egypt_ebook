@@ -1,0 +1,50 @@
+import json,re,zipfile,html,datetime
+D=json.load(open('data.json'));T=D['trip'];S={s['id']:s for s in D['sites']};e=html.escape
+V={'--bg':'#ffffff','--ink':'#14263b','--mut':'#51647a','--stone':'#d3dcdb','--fai':'#0b7480','--soft':'#e9f0f0','--och':'#e8ad33','--red':'#a0341f','--line':'#c9d3d6'}
+sv=lambda c:re.sub(r'var\((--\w+)\)',lambda m:V[m[1]],c)
+src=open('src/style.css').read()
+dg=''.join(l for l in re.findall(r'\.dg [^{}]+\{[^}]*\}',src));rt=''.join(re.findall(r'\.(?:route|city)[^{}]*\{[^}]*\}',src))
+rt=''.join(m for m in re.findall(r'\.(?:route|city)[^{}\n]*\{[^}]*\}',src))
+CSS='body{line-height:1.75}h1{font-size:1.6em;line-height:1.3;margin-bottom:.2em}h2{font-size:1.25em;margin-top:1.6em}h3{margin-bottom:.2em}.w{color:#0b7480;font-weight:bold}.lead{font-size:1.1em;border-left:4px solid #e8ad33;padding-left:.8em}.box{border:1px solid #c9d3d6;padding:.5em 1em;margin:1em 0}.en,.src{color:#667788;font-size:.88em}td{border-top:1px solid #c9d3d6;padding:.4em .6em .4em 0;vertical-align:top}svg{width:100%;height:auto}'+sv(dg)+sv(rt)
+ul=lambda a:'<ul>'+''.join(f'<li>{e(x)}</li>' for x in a)+'</ul>'
+svg=lambda s:re.sub(r' (tabindex|data-\w+)="[^"]*"','',s).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replace(' role="button"',' role="img"')
+pages=[]
+def pg(i,t,b):pages.append((i,t,b))
+wd=lambda d:'一二三四五六日'[datetime.date.fromisoformat(d).weekday()]
+pg('cover','埃及旅遊書','<h1>埃及旅遊書</h1><p class="lead">2026/12/23 到 2027/1/6，15 天。</p><p>這是離線備份版，內容和主畫面網頁版相同。長按文字可以畫線和加筆記，目錄可以直接跳到每一天或每個景點。</p>'+f'<figure>{svg(D["routeMap"])}<figcaption>實線是車程，虛線是飛機，藍綠粗線是尼羅河。</figcaption></figure>')
+for d in T['days']:
+    m=d['date'][5:].replace('-','/').lstrip('0');b=f'<h1>第 {d["d"]} 天　{e(d["title"])}</h1><p class="en">{m}（{wd(d["date"])}）</p><p class="lead">{e(d["note"])}</p>'
+    if d['sites']:b+='<h2>今天的景點</h2><ul>'+''.join(f'<li><a href="s-{i}.xhtml">{e(S[i]["name"])}</a>：{e(S[i]["line"])}</li>' for i in d['sites'])+'</ul>'
+    if d['acts']:b+='<h2>體驗與安全</h2>'+ul(d['acts'])
+    b+='<h2>交通</h2>'+ul(d['move'])+f'<h2>餐食與住宿</h2><ul><li>早餐：{e(d["meals"][0])}</li><li>午餐：{e(d["meals"][1])}</li><li>晚餐：{e(d["meals"][2])}</li><li>住宿：{e(d["hotel"])}</li></ul>'
+    pg(f'd-{d["d"]:02}',f'第 {d["d"]} 天　{d["title"]}',b)
+for s in D['sites']:
+    b=f'<h1>{e(s["name"])}</h1><p class="en">{e(s["en"])}，{e(s["city"])}，<a href="d-{s["days"][0]:02}.xhtml">第 {s["days"][0]} 天</a></p><p class="lead">{e(s["line"])}</p><h2>到現場看什麼</h2>'
+    if s.get('plan'):b+=f'<figure class="dg">{svg(D["diagrams"][s["plan"]])}<figcaption>簡化示意圖，黃色數字對應下面的重點。</figcaption></figure>'
+    for x in s['see']:b+=f'<h3>{str(x[3])+". " if len(x)>3 else ""}{e(x[0])}</h3><p><span class="w">{e(x[1])}</span><br/>{e(x[2])}</p>'
+    b+='<h2>歷史故事</h2>'+''.join(f'<p>{e(p)}</p>' for p in s['story'])
+    if s.get('myth'):b+=f'<div class="box"><h3>傳說與爭議</h3><p>{e(s["myth"])}</p></div>'
+    if s.get('fix'):b+=f'<div class="box"><h3>和行程資料不同的地方</h3><p>{e(s["fix"])}</p></div>'
+    b+='<h2>現場提醒</h2>'+ul(s['tips'])
+    b+='<p class="src">'+('查證過的來源（'+D['buildDate']+'）：<br/>'+'<br/>'.join(f'<a href="{e(D["sources"][k][1])}">{e(D["sources"][k][0])}</a>' for k in s['src'])+'<br/>其餘內容依埃及學常見說法整理，未逐條查證。' if s['src'] else '這一頁依常見說法整理，沒有逐條查證來源。')+'</p>'
+    pg('s-'+s['id'],s['name'],b)
+pg('gods','認神與法老','<h1>認神與法老</h1>'+''.join(f'<h3>{g[1]} {g[2]}</h3><p><span class="w">{e(g[3])}</span><br/>{e(g[4])}<br/><a href="s-{g[5]}.xhtml">在{e(S[g[5]]["name"])}找找看</a></p>' for g in T['gods'])+'<h2>看懂牆面</h2>'+''.join(f'<h3>{e(a)}</h3><p>{e(b)}</p>' for a,b in T['quick'])+'<h2>重要法老（西元前）</h2><table>'+''.join(f'<tr><td>{e(k[0])}</td><td><b>{e(k[1])}</b><br/>{e(k[2])}</td></tr>' for k in T['kings'])+'</table>')
+o=T['office']
+pg('tools','航班與實用資訊','<h1>航班與實用資訊</h1><h2>航班</h2><table>'+''.join('<tr>'+''.join(f'<td>{e(x)}</td>' for x in f)+'</tr>' for f in T['flights'])+f'</table><h2>緊急聯絡</h2><p>{e(o["name"])}<br/>電話 <a href="tel:{o["tel"]}">{o["telT"]}</a><br/>急難 <a href="tel:{o["sos"]}">{o["sosT"]}</a>（急難重大事件才撥）<br/>{e(o["addr"])}</p>'+''.join(f'<h2>{e(h)}</h2>{ul(a)}' for h,a in T['info'])+'<h2>打包清單</h2>'+''.join(f'<h3>{e(h)}</h3>{ul(a)}' for h,a in T['packing']))
+X=lambda t,b:f'<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="zh-Hant-TW" xml:lang="zh-Hant-TW"><head><title>{e(t)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body>{b}</body></html>'
+li=lambda P:'<ol>'+''.join(f'<li><a href="{i}.xhtml">{e(t)}</a></li>' for i,t,_ in P)+'</ol>'
+A=[p for p in pages if p[0][:2]=='d-'];Bz=[p for p in pages if p[0][:2]=='s-']
+nav=f'<nav epub:type="toc"><h1>目錄</h1><ol><li><a href="cover.xhtml">開始</a></li><li><a href="d-01.xhtml">每日行程</a>{li(A)}</li><li><a href="s-old-cairo.xhtml">31 個景點</a>{li(Bz)}</li><li><a href="gods.xhtml">認神與法老</a></li><li><a href="tools.xhtml">航班與實用資訊</a></li></ol></nav>'
+now=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+man=''.join(f'<item id="{i}" href="{i}.xhtml" media-type="application/xhtml+xml"{" properties=%ssvg%s"%(chr(34),chr(34)) if "<svg" in b else ""}/>' for i,_,b in pages)
+opf=f'<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="zh-Hant-TW"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:uuid:6f1d1c1e-15da-4e27-9c1f-202612230015</dc:identifier><dc:title>埃及旅遊書</dc:title><dc:language>zh-Hant-TW</dc:language><meta property="dcterms:modified">{now}</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="style.css" media-type="text/css"/><item id="img" href="cover.png" media-type="image/png" properties="cover-image"/>{man}</manifest><spine><itemref idref="cover"/><itemref idref="nav"/>{"".join(f"<itemref idref={chr(34)}{i}{chr(34)}/>" for i,_,_ in pages[1:])}</spine></package>'
+import cairosvg
+ic=open('icon.svg').read();inner=ic[ic.index('>')+1:ic.rindex('</svg>')]
+cov=f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1800" viewBox="0 0 512 768"><path fill="#123a63" d="M0 0h512v768H0z"/><g transform="translate(0 256)">{inner}</g><text x="256" y="150" fill="#fff" font-family="Noto Serif CJK TC" font-weight="bold" font-size="66" text-anchor="middle">埃及旅遊書</text><text x="256" y="200" fill="#e8ad33" font-family="Noto Sans CJK TC" font-size="22" text-anchor="middle">2026/12/23 到 2027/1/6</text></svg>'
+png=cairosvg.svg2png(bytestring=cov.encode());open('/tmp/cover.png','wb').write(png)
+with zipfile.ZipFile('埃及旅遊書_離線備份.epub','w',zipfile.ZIP_DEFLATED) as z:
+    z.writestr('mimetype','application/epub+zip',zipfile.ZIP_STORED)
+    z.writestr('META-INF/container.xml','<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="E/c.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
+    z.writestr('E/c.opf',opf);z.writestr('E/nav.xhtml',X('目錄',nav));z.writestr('E/style.css',CSS);z.writestr('E/cover.png',png)
+    for i,t,b in pages:z.writestr(f'E/{i}.xhtml',X(t,b))
+print(len(pages),'pages')
