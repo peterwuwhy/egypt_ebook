@@ -5,3 +5,7 @@
 - 開啟：https://peterwuwhy.github.io/egypt_ebook/
 - 備份：`egypt-guide.epub`，可用 iPhone「書籍」開啟
 - 原始內容在 `source/`。在該資料夾執行 `node build.mjs` 會產生 `site/`，複製到根目錄即可更新。
+
+## 照片授權
+
+`img/` 內的照片來自 Wikimedia Commons，各自採用公眾領域或 CC 授權，作者、授權與原始連結列在 `source/content/images.json`，旅遊書內「工具 → 圖片來源」也可查看。照片已縮小並重新壓縮；採 CC BY-SA 的圖片，縮小版依相同授權提供。
