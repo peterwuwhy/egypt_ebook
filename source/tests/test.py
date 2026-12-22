@@ -25,6 +25,10 @@ for k,m in MP.items():
         for b in P:assert a[0]==b[0] or ((a[1]-b[1])**2+(a[2]-b[2])**2)**.5>=20,(k,a,b)
     assert '公尺' in m['svg'] and '北' in m['svg'] and 'NAME' not in m['svg']
 IM=D['images']
+TB=D['table'];FO=[f for g_ in TB['eat']['groups'] for f in g_[1]];assert len(FO)==len({f[0] for f in FO})==22 and all('f:'+f[0] in IM for f in FO)
+for r in TB['eat']['src']+TB['eat']['warnSrc']+TB['cup']['src']+TB['papyrus']['src']+[k for i in TB['ancient']['items'] for k in i[5]]:assert r in D['sources'],r
+for k,(i,cx,cy,w) in D['find'].items():assert f'{k}:{i}' in IM and w*IM[f'{k}:{i}']['w']>=190 and w*.75*IM[f'{k}:{i}']['w']<=IM[f'{k}:{i}']['h'],k
+assert sum(os.path.getsize('../img/'+f) for f in os.listdir('../img'))<30e6
 for k,i in IM.items():
     assert os.path.exists('../img/'+i['f']) and i['page'].startswith('https://commons.wikimedia.org/') and i['lic'] and i['by'],k
     if ':' in k and k.split(':')[0] in S and k[-1].isdigit():assert int(k.split(':')[1])<len(S[k.split(':')[0]]['see']),k
@@ -36,7 +40,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome');c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=1.5,has_touch=True,is_mobile=True);g=c.new_page();err=[];W=lambda g,ms=130:g.wait_for_timeout(ms)
     g.on('pageerror',lambda e:err.append(str(e)));go=lambda h:(g.evaluate('h=>location.hash=h',h),W(g))
     g.goto(B);g.wait_for_selector('.st-ok',state='attached',timeout=60000);assert '第 1 天' in g.inner_text('.dn')
-    R=['#/day/%d'%i for i in range(1,16)]+['#/site/'+i for i in S]+['#/sites','#/map','#/gods','#/gods/kings','#/gods/walls','#/tools','#/credits']+['#/gods/album']+['#/gods/'+x[0] for x in D['chapters']]+['#/tools/'+x for x in ['sos','flights','pack','info','offline','backup','credits']]
+    R=['#/day/%d'%i for i in range(1,16)]+['#/site/'+i for i in S]+['#/sites','#/map','#/gods','#/gods/kings','#/gods/walls','#/tools','#/credits']+['#/gods/album','#/gods/table','#/gods/eat','#/gods/ancient','#/gods/cup','#/gods/papyrus']+['#/gods/'+x[0] for x in D['chapters']]+['#/tools/'+x for x in ['sos','flights','pack','info','offline','backup','credits']]
     TAP="[...document.querySelectorAll('a,button,input,textarea')].filter(e=>e.offsetParent&&!e.closest('.gf,.cr,p,svg')&&e.type!='checkbox').map(e=>[e.className+'|'+e.textContent.slice(0,14),e.getBoundingClientRect()]).filter(([,r])=>r.height&&(r.height<33||r.width<43)).map(x=>x[0])"
     g.emulate_media(reduced_motion='reduce')
     for w in (320,390):
@@ -51,7 +55,7 @@ with sync_playwright() as p:
             if w==320 and r.startswith('#/site/'):
                 g.evaluate("document.documentElement.style.fontSize='23px'");g.click('[data-tour]')
                 for i in range(len(S[r[7:]]['see'])):
-                    y=g.locator('[data-t=yes]').bounding_box();assert y['y']+y['height']<=780 and y['x']+y['width']<=320 and y['height']>=44 and g.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.querySelector('.tb'))"),(r,i,y)
+                    y=g.locator('.tour .ty').bounding_box();assert y['y']+y['height']<=780 and y['x']+y['width']<=320 and y['height']>=44 and g.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.querySelector('.tb'))"),(r,i,y)
                     if i<len(S[r[7:]]['see'])-1:g.evaluate("document.querySelector('.tour .tp1')");g.evaluate("(i)=>{document.querySelector('dialog.tour').close()}",0);W(g,60);g.evaluate("([id,i])=>openTour(id,null,i)",[r[7:],i+1])
                 g.evaluate("document.querySelectorAll('dialog').forEach(d=>d.close());document.documentElement.style.fontSize=''")
     g.set_viewport_size({'width':390,'height':844})
@@ -81,6 +85,7 @@ with sync_playwright() as p:
     # 導覽：全部「今天看不到」不能解開；補一個看到才解開；取消打勾不會再鎖
     go('#/site/bent');assert '隱藏看點' in g.inner_text('.seal') and '多出來的一扇門' not in g.inner_text('main')
     g.click('[data-tour]');W(g,400)
+    assert '找一找' in g.inner_text('.tour h2');g.click('[data-t=look]');W(g,100)
     for i in range(3):g.click('[data-t=skip]');W(g,330)
     assert g.locator('.fin').count()==0 and '至少' in g.inner_text('.toast');g.click('[data-t=yes]');W(g,450);assert '多出來的一扇門' in g.inner_text('.fin') and '1／31' in g.inner_text('.fin')
     g.click('.fin a[href="#/gods/album"]');W(g,450);assert g.locator('.alb .got').count()==1 and g.locator('dialog').count()==0
@@ -89,11 +94,11 @@ with sync_playwright() as p:
     # 「下一站」：新頁的按鈕必須屬於新景點，不能被剛關掉的導覽蓋掉
     go('#/site/karnak');g.evaluate("openTour('karnak',null,'end')");W(g,300);nx=g.get_attribute('.fin .tf a.ty','href');g.click('.fin .tf a.ty');W(g,500)
     assert nx.endswith('/'+g.get_attribute('#go [data-tour]','data-tour')),(nx,g.get_attribute('#go [data-tour]','data-tour'));g.click('#go [data-tour]');W(g,350);assert g.inner_text('.tour .sh b')==S[nx[7:]]['name'];g.click('.tour .sh [data-close]');W(g,350)
-    go('#/site/edfu');g.click('[data-tour]');W(g,400);g.click('[data-t=yes]');W(g,330);assert '花崗岩老鷹' in g.inner_text('.tour h2')
+    go('#/site/edfu');g.click('[data-tour]');W(g,400);g.click('[data-t=yes]');W(g,330);assert '找一找' in g.inner_text('.tour h2')
     cd2=c.new_cdp_session(g);q2=g.locator('.tt').bounding_box();Y2=q2['y']+40
     for ty,x in [('touchStart',320),('touchMove',240),('touchMove',120),('touchEnd',0)]:cd2.send('Input.dispatchTouchEvent',{'type':ty,'touchPoints':[] if ty=='touchEnd' else [{'x':x,'y':Y2}]})
     W(g,330);assert '第 3 點' in g.inner_text('.ts');g.click('.mpb');W(g,600);assert g.locator('dialog.mapd').count()==1;g.click('.mapd [data-close]');W(g,350);assert '第 3 點' in g.inner_text('.ts')
-    g.click('.tour [data-close]');W(g,350);assert '1／6' in g.inner_text('#go');g.click('[data-tour]');W(g,400);assert '花崗岩老鷹' in g.inner_text('.tour h2');g.click('.tour [data-close]');W(g,350)
+    g.click('.tour [data-close]');W(g,350);assert '1／6' in g.inner_text('#go');g.click('[data-tour]');W(g,400);assert '找一找' in g.inner_text('.tour h2');g.click('.tour [data-close]');W(g,350)
     for i in range(1,6):g.check(f'[data-chk="edfu:{i}"]');W(g,60)
     W(g,450);assert '圖書館' in g.inner_text('.fin');g.click('.tour .sh [data-close]');W(g,350)
     go('#/day/8');g.fill('[data-f="d8.wake"]','05:30');g.fill('[data-f="d8.note"]','房號 101 <b>&')
@@ -107,6 +112,25 @@ with sync_playwright() as p:
     go('#/map');g.click('[data-city="3"] circle');assert '卡納克' in g.inner_text('#city')
     go('#/tools/pack');g.check('[data-pack="0:0"]');assert '1／' in g.inner_text('#pk')
     go('#/tools/backup');g.click('[data-export]');assert '房號 101' in g.input_value('#ex textarea') and '走完：' in g.input_value('#ex textarea')
+    # 找一找：揭曉前不洩漏名稱；找到了算看到，直接看不算
+    go('#/site/khan');g.click('#go [data-tour]');W(g,350);assert '找一找' in g.inner_text('.tour h2') and '石拱門' not in g.inner_text('.tour .sb') and g.locator('.fd img').count()==1
+    g.click('[data-t=look]');W(g,100);assert '石拱門' in g.inner_text('.tour h2') and g.locator('[data-t=skip]').count()==1 and not g.evaluate("st.chk['khan:0']");g.click('.tour .sh [data-close]');W(g,350)
+    go('#/site/philae');g.evaluate("openTour('philae',null,2)");W(g,350);g.click('[data-t=found]');W(g,100);assert g.evaluate("st.chk['philae:2']")==1 and '被鑿掉' in g.inner_text('.tour h2');g.click('.tour .sh [data-close]');W(g,350)
+    # 食物收集冊：加入、評分、筆記、刪除要按兩次
+    go('#/gods/eat');g.click('[data-food=koshari]');W(g,350);g.click('[data-eat]');g.click('.food [data-pill][data-v="1"]');g.fill('[data-eatn]','辣<b>');g.click('.food .sh [data-close]');W(g,350)
+    assert g.locator('.alb.eat .got').count()==1 and '1／22' in g.inner_text('#ec');g.reload();W(g,400);g.click('[data-food=koshari]');W(g,350);assert g.input_value('[data-eatn]')=='辣<b>' and g.get_attribute('.food [data-v="1"]','aria-pressed')=='true'
+    g.click('[data-eat]');assert g.evaluate("!!st.eat.koshari");g.click('.food .sh [data-close]');W(g,350)
+    # 喝一杯：沒選不能記；可記多筆；刪除要確認；內容會跳脫
+    go('#/gods/cup');g.click('[data-addcup]');assert g.locator('.cups li').count()==0
+    for d in ['ahwa','other']:g.click(f'[data-pill="cup.k"][data-v={d}]');g.click('[data-pill="cup.s"][data-v="適中"]');g.fill('[data-f="cup.p"]','<i>館');g.click('[data-addcup]')
+    assert g.locator('.cups li').count()==2 and '<i>館' in g.inner_text('.cups') and g.input_value('[data-f="cup.p"]')=='';g.click('.del >> nth=0');assert g.locator('.cups li').count()==2;g.click('.del >> nth=0');assert g.locator('.cups li').count()==1
+    # 紙莎草：第一項不是就像仿的；全是才像真的；有疑點就不確定
+    go('#/gods/papyrus')
+    for ans,exp in [('nyyy','像仿的'),('yyyy','像真的'),('yyyu','像真的'),('yyuu','不能確定'),('uyyy','不能確定'),('yyny','不能確定')]:
+        for i,v in enumerate(ans):g.click(f'[data-pill="pap:{i}"][data-v={v}]')
+        assert exp in g.inner_text('#pr'),ans;g.click('[data-papre]')
+    go('#/day/6');g.click('a[href="#/gods/eat"]');W(g,400);assert '第 6 天' in g.inner_text('.nb .l')
+    go('#/tools/backup');g.click('[data-export]');x_=g.input_value('#ex textarea');assert '吃到了\n庫莎麗' in x_ and '喝一杯\n' in x_ and '咖啡（適中）' in x_
     # 日期與無法儲存
     for iso,exp in [('2026-12-30T10:00:00','第 8 天'),('2027-02-01T10:00:00','第 15 天')]:
         x=b.new_context();h=x.new_page();h.clock.install(time=iso);h.route('**/*',lambda r:r.fulfill(body=allsrc,content_type='text/html'));h.goto('http://x.test/');assert exp in h.inner_text('.dn'),iso

@@ -18,9 +18,11 @@
 | `content/trip.js` | 每天行程、航班、打包清單與工具頁資料 |
 | `content/sites1.js`、`sites2.js` | 景點、看點、故事、實用資訊 |
 | `content/tour.js` | 每站的「30 秒看懂」三句，與隱藏看點（標題、位置、內文、來源） |
+| `content/table.js` | 吃喝與市集：食物、古代飲食、咖啡點法、紀念品辨認 |
+| `content/find.js` | 導覽「找一找」：每站用哪張照片、裁哪一塊 |
 | `content/more.js` | 延伸閱讀與圖鑑 |
 | `content/sources.js` | 所有來源的名稱與連結 |
-| `content/images.json`、`../img/` | 圖片與作者、授權。鍵的寫法：`景點:看點編號`、`h:景點:隱藏編號` |
+| `content/images.json`、`../img/` | 圖片與作者、授權。鍵的寫法：`景點:看點編號`、`h:景點:隱藏編號`、`f:食物`、`c:飲料`、`x:古代食物` |
 | `maps/spec.py`、`maps/osm/` | 景點地圖要標的位置與底圖資料，之後執行 `python3 maps/build.py` |
 | `src/style.css` 開頭的色票 | 主色、強調色 |
 

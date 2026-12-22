@@ -1,4 +1,4 @@
-const {sites,sources,trip,diagrams,routeMap,buildDate,maps,tour,book:BK}=G;
+const {sites,sources,trip,diagrams,routeMap,buildDate,maps,tour,find,table:TB,book:BK}=G;
 const {dayArt,patron,areas,areaOf}=BK,LAST=G.trip.days.length;
 const IM=G.images,MORE=G.more,CH=G.chapters;
 const {days,cities,packing,info,flights,gods,quick,kings,office}=trip;
@@ -6,7 +6,7 @@ const S=Object.fromEntries(sites.map(s=>[s.id,s]));
 const $=q=>document.querySelector(q),main=$('main');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 儲存 */
-const KEY='egypt-guide-v1';let saveOK=true,st={fav:{},seen:{},chk:{},skip:{},done:{},pack:{},f:{}};
+const KEY='egypt-guide-v1';let saveOK=true,st={fav:{},seen:{},chk:{},skip:{},done:{},pack:{},eat:{},cup:{},f:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o=='object')for(const k in st)if(o[k]&&typeof o[k]=='object')st[k]=o[k]}catch(e){}
 try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){saveOK=false}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));saveOK=true}catch(e){saveOK=false}};
@@ -90,19 +90,23 @@ const[t,w,x]=s.see[i],k=id+':'+i;e.innerHTML=`${chips(m,n)}<div class="mt">${IM[
 const chips=(m,n)=>`<div class="ch" role="group" aria-label="重點編號">${m.pins.map(p=>`<button data-pin="${p}" aria-pressed="${p==n}" aria-label="第 ${p} 點">${p}</button>`).join('')}</div>`;
 function selPin(n){MZ.show(n);pinInfo(n)}
 /* 導覽模式：一次一點，主要按鈕在拇指區 */
-let TR=null;
+let TR=null;const seenFind={};
 function openTour(id,opener,at=-1){const s=S[id],N=s.see.length,key=i=>id+':'+i,went=i=>st.chk[key(i)]||st.skip[key(i)],next=(i=-1)=>{for(let j=1;j<=N;j++){const k=(i+j+N)%N;if(!went(k))return k}return-1};
 sheet(s.name,'',opener,'tour');const d=[...document.querySelectorAll('dialog.tour')].pop(),sb=d.querySelector('.sb');d.querySelector('[data-close]').textContent='離開';
 let i=at=='end'?-9:at>=0?at:Math.max(0,next()),lock=null;const awake=()=>navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{});awake();const vis=()=>{if(!document.hidden)awake()};document.addEventListener('visibilitychange',vis);
 const art=()=>{const k=key(i),m=maps[id];if(IM[k])return pic(k,s.see[i][0],'tp');if(m?.pins.includes(i+1))return`<div class="tp mw" data-map="${id}">${m.svg.replace(`class="pin" data-n="${i+1}"`,`class="pin on" data-n="${i+1}"`)}</div>`;return''};
-const draw=(dir='')=>{const[t,w,x]=s.see[i],k=key(i),m=maps[id],L=MORE[id].more.filter((_,j)=>BK.deep[id]?.[j]==i+1);d.classList.remove('fin');
+const FI=find[id],hide=()=>FI&&FI[0]==i&&!seenFind[id]&&!went(i);
+const crop=()=>{const[,cx,cy,w]=FI,p=IM[key(i)],h=w*.75*p.w/p.h,x=Math.min(Math.max(cx-w/2,0),1-w),y=Math.min(Math.max(cy-h/2,0),1-h);return`<div class="tp fd" role="img" aria-label="這個看點的照片局部"><img src="img/${p.f}" alt="" style="width:${100/w}%;left:${-100*x/w}%;top:${-100*y/h}%"></div>`};
+const draw=(dir='')=>{if(hide()){d.classList.remove('fin');sb.innerHTML=`<div class="tb ${dir}" tabindex="-1"><div class="bars" aria-hidden="true">${s.see.map((_,j)=>`<i class="${j==i?'on':st.chk[key(j)]?'ok':st.skip[key(j)]?'no':''}"></i>`).join('')}</div>${crop()}<div class="tt"><p class="ts" role="status">第 ${i+1} 點，共 ${N} 點</p><h2>找一找，這是哪裡的一角？</h2><p class="tw"><b>站在哪裡</b>${s.see[i][1]}</p><p class="tx2">抬頭、轉身、靠近看，找到同樣的細節再揭曉。</p></div></div><div class="tf"><button class="tp1" data-t="prev" ${i?'':'disabled'} aria-label="上一點">${ic(I.back)}</button><button class="tn" data-t="look">直接看</button><button class="ty" data-t="found">找到了</button></div>`;return swipe()}
+const[t,w,x]=s.see[i],k=key(i),m=maps[id],L=MORE[id].more.filter((_,j)=>BK.deep[id]?.[j]==i+1);d.classList.remove('fin');
 sb.innerHTML=`<div class="tb ${dir}" tabindex="-1"><div class="bars" aria-hidden="true">${s.see.map((_,j)=>`<i class="${j==i?'on':st.chk[key(j)]?'ok':st.skip[key(j)]?'no':''}"></i>`).join('')}</div>${art()}<div class="tt"><p class="ts" role="status">第 ${i+1} 點，共 ${N} 點${st.chk[k]?'，看到了':st.skip[k]?'，今天看不到':''}</p><h2>${t}</h2><p class="tw"><b>站在哪裡</b>${w}</p><p class="tx2">${x}</p>${L.map(([a,b])=>`<details><summary>再深一點：${a}</summary><p>${b}</p></details>`).join('')}${m?.pins.includes(i+1)?`<button class="btn alt mpb" data-map="${id}" data-at="${i+1}">在地圖上找這一點</button>`:''}</div></div>
 <div class="tf"><button class="tp1" data-t="prev" ${i?'':'disabled'} aria-label="上一點">${ic(I.back)}</button><button class="tn" data-t="skip" aria-pressed="${!!st.skip[k]}">今天看不到</button><button class="ty" data-t="yes">${st.chk[k]?(next(i)>=0?'下一點':'看結果'):'看到了'}</button></div>`;
-const tb=sb.querySelector('.tb');tb.focus({preventScroll:true});let a=null;tb.addEventListener('touchstart',e=>{a=e.touches.length==1&&!e.target.closest('.bars')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});tb.addEventListener('touchend',e=>{if(!a)return;const u=e.changedTouches[0].clientX-a[0],v=e.changedTouches[0].clientY-a[1];if(Math.abs(u)>64&&Math.abs(u)>Math.abs(v)*1.8){const n=i+(u<0?1:-1);if(n>=0&&n<N){i=n;draw(u<0?'fr':'fl')}}},{passive:true})};
+swipe()};
+const swipe=()=>{const tb=sb.querySelector('.tb');tb.focus({preventScroll:true});let a=null;tb.addEventListener('touchstart',e=>{a=e.touches.length==1&&!e.target.closest('.bars')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});tb.addEventListener('touchend',e=>{if(!a)return;const u=e.changedTouches[0].clientX-a[0],v=e.changedTouches[0].clientY-a[1];if(Math.abs(u)>64&&Math.abs(u)>Math.abs(v)*1.8){const n=i+(u<0?1:-1);if(n>=0&&n<N){i=n;draw(u<0?'fr':'fl')}}},{passive:true})};
 const end=()=>{i=-9;const c=Object.keys(st.done).filter(k=>S[k]).length,dy=days.find(x=>x.d==vSite.day&&x.sites.includes(id))||days.find(x=>x.sites.includes(id)),nx=dy&&S[dy.sites[dy.sites.indexOf(id)+1]];d.classList.add('fin');
 sb.innerHTML=`<div class="tb" tabindex="-1"><header class="open"><img src="img/${IM[BK.sealArt].f}" width="900" height="240" alt=""><h2>${s.name}走完了</h2><p>封印打開，這裡有多數人會錯過的 ${tour[id].hidden.length} 個細節。</p></header><ul class="see">${hidCards(s)}</ul><p class="gf">已收進${BK.albumTitle}，目前 ${c}／${sites.length}。</p></div><div class="tf two"><a class="tn" href="#/gods/album">看${BK.albumTitle}</a>${nx?`<a class="ty" href="#/site/${nx.id}">下一站：${nx.name}</a>`:'<button class="ty" data-close>完成</button>'}</div>`;sb.querySelector('.tb').focus({preventScroll:true})};
 const advance=()=>{refresh(id);const n=next(i);if(n<0){if(settle(s,todayStr())||isDone(id)){refresh(id);return end()}i=0;draw('fr');return toast('至少要有一個看到了，封印才會打開')}if(n<i)toast(`前面還有 ${N-walked(s)} 點沒走到`);i=n;draw('fr')};
-d.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=key(i),t=b.dataset.t;if(t=='prev'){i--;return draw('fl')}if(t=='yes'){st.chk[k]=1;delete st.skip[k]}else{if(st.skip[k]){delete st.skip[k];save();refresh(id);return draw()}st.skip[k]=1;delete st.chk[k]}save();advance()});
+d.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=key(i),t=b.dataset.t;if(t=='prev'){i--;return draw('fl')}if(t=='look'||t=='found'){seenFind[id]=1;if(t=='found'){st.chk[k]=1;delete st.skip[k];save();refresh(id);toast('找到了，看整張')}return draw()}if(t=='yes'){st.chk[k]=1;delete st.skip[k]}else{if(st.skip[k]){delete st.skip[k];save();refresh(id);return draw()}st.skip[k]=1;delete st.chk[k]}save();advance()});
 d.addEventListener('close',()=>{TR=null;lock?.release().catch(()=>{});document.removeEventListener('visibilitychange',vis);if($('#go'))refresh(id)});
 TR={sync(){if(i<0)return;if(settle(s,todayStr())){refresh(id);end()}else draw()}};if(i<0)end();else draw()}
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
@@ -123,7 +127,7 @@ ${grp('時間',tm(`d${d.d}.wake`,'晨喚')+tm(`d${d.d}.bf`,'早餐')+tm(`d${d.d}
 ${d.sites.length?`<section><h2 class="gh">今天的路</h2><ul class="grp road">${road(d.sites.map(i=>S[i]))}</ul></section>`:''}
 <section><h2 class="gh">今天認識的神</h2><button class="grp cell pat" data-god="${g[0]}">${thumb('g:'+g[0])}<span class="tx"><b>${g[1]}</b><span>${patron[d.d][1]}</span></span>${chev}</button></section>
 ${d.acts.length?`<section><h2 class="gh">體驗與安全</h2>${d.d==8?pic('act:felucca','風帆船'):''}<div class="grp">${txt(d.acts)}</div></section>`:''}
-${grp('交通',txt(d.move))}${grp('餐食與住宿',kv('早餐',d.meals[0])+kv('午餐',d.meals[1])+kv('晚餐',d.meals[2])+kv('住宿',d.hotel))}
+${grp('交通',txt(d.move))}${grp('餐食與住宿',kv('早餐',d.meals[0])+kv('午餐',d.meals[1])+kv('晚餐',d.meals[2])+kv('住宿',d.hotel)+eatLk())}
 <section><h2 class="gh">我的筆記</h2>${memo(`d${d.d}.note`,`第 ${d.d} 天的筆記`,'房號、導遊說的故事、想記住的事')}</section></div>`}}
 /* 景點 */
 let q='',ar=0;
@@ -147,13 +151,13 @@ return{title:s.name,act:star(id),html:`${hero(id)}${head(s.name,`${s.en}，${s.c
 <div id="go">${goBtn(s)}</div>
 <section class="quick" aria-label="30 秒看懂"><h2 class="gh">30 秒看懂</h2><dl class="grp">${['這是什麼','為什麼重要','只看一樣'].map((t,i)=>`<div class="cell"><dt>${t}</dt><dd>${tour[id].quick[i]}</dd></div>`).join('')}</dl></section>
 ${seg('內容',segs[id]||0,['看什麼','故事','實用'])}<div id="sb">${siteBody(s)}</div>
-${nx?`<section><h2 class="gh">第 ${dy.d} 天的下一站</h2>${list([nx])}</section>`:''}</div>`}}
+${BK.siteLinks[id]?grp('在這裡用得到',BK.siteLinks[id].map(a=>lk(...a)).join('')):''}${nx?`<section><h2 class="gh">第 ${dy.d} 天的下一站</h2>${list([nx])}</section>`:''}</div>`}}
 /* 路線 */
 let cy=-1;
 const cityHTML=()=>cy<0?'<p class="gf">點地圖上的城市，看那裡的景點。</p>':`<section><h2 class="gh">${cities[cy][0]}</h2>${list(sites.filter(s=>cities[cy][3].includes(s.city)))}</section>`;
 const vMap=()=>({root:1,title:'路線',html:`${head('路線',BK.mapSub)}<div class="p"><div class="grp">${routeMap}</div><div class="key"><span><i></i>車</span><span><i class="d"></i>飛機</span><span><i class="n"></i>${BK.mapKey}</span></div><div id="city">${cityHTML()}</div></div>`});
 /* 圖鑑 */
-const vGods=k=>{const c=CH.find(x=>x[0]==k);
+const vGods=k=>{if(TBP.includes(k))return{title:(k=='table'?TB:TB[k]).title,html:vTable(k)};const c=CH.find(x=>x[0]==k);
 if(k=='album'){const n=sites.filter(s=>isDone(s.id)).length;return{title:BK.albumTitle,html:`${head(BK.albumTitle,`${BK.albumSub}，目前 ${n}／${sites.length}`)}<div class="p"><progress max="${sites.length}" value="${n}" aria-label="收集進度"></progress><div class="alb">${sites.map(s=>{const o=isDone(s.id),k=IM['a:'+s.id]&&!IM['a:'+s.id].note?'a:'+s.id:s.id+':h',w=st.done[s.id];return`<a href="#/site/${s.id}" class="${o?'got':''}"><img src="img/${IM[k].f}" width="120" height="150" alt="" loading="lazy" decoding="async"><b>${s.name}</b><span>${o?(w=='-'?'已走完':md(w)):`${walked(s)}／${s.see.length}`}</span></a>`}).join('')}</div></div>`}}
 if(k=='kings')return{title:'重要法老',html:`${pic('m:kings','阿蒙霍特普三世','hero')}${head('重要法老','年代都是西元前，各家推算可能差上數十年')}<div class="p"><div class="grp">${kings.map(([y,n,x],i)=>`<button class="cell" data-king="${i}">${thumb('k:'+i)}<span class="tx"><b>${n}</b><span>${y}，${x}</span></span>${chev}</button>`).join('')}</div></div>`};
 if(k=='walls')return{title:'看懂牆面',html:`${pic('m:walls','墓室壁畫','hero')}${head('看懂牆面','六個線索，讓浮雕開口說話')}<div class="p">${quick.map(([a,b],i)=>`<article class="grp card">${pic('q:'+i,a)}<div class="cell"><span class="tx"><b>${a}</b><span class="d">${b}</span></span></div></article>`).join('')}<article class="grp card">${pic('q:5','國王打敵人')}<div class="cell"><span class="tx"><b>國王舉棒打敵人</b><span class="d">表示國王維持秩序，從納爾邁到羅馬皇帝都這樣畫，不一定真的發生過那場戰爭。這張是艾德芙的塔門。</span></span></div></article></div>`};
@@ -161,8 +165,28 @@ if(c)return{title:c[1],html:`${head(c[1],c[2])}<div class="p"><article class="re
 return{root:1,title:'圖鑑',html:`${head('圖鑑','先看頭上戴什麼，再看是什麼動物的頭',`<img class="wg" src="img/${IM[BK.headArt].f}" width="900" height="140" alt="${IM[BK.headArt].cap}">`)}<div class="p"><section><h2 class="gh">眾神</h2><div class="gods">${gods.map(([i,n,e,m])=>`<button data-god="${i}">${thumb('g:'+i,'gt')}<b>${n}</b><span>${m}</span></button>`).join('')}</div><p class="gf">後期神殿常混用頭飾，最準的還是旁邊的名字。</p></section>
 <section class="olds">${pic('m:gods','阿努比斯')}</section>
 ${grp('我的旅程',`<a class="cell" href="#/gods/album">${thumb('khan:h')}<span class="tx"><b>${BK.albumTitle}</b><span>${BK.albumSub}</span><em>${Object.keys(st.done).filter(k=>S[k]).length}／${sites.length}</em></span>${chev}</a>`)}
+${grp('旅途中',lk('#/gods/table','f:koshari',TB.title,TB.sub))}
 ${grp('人與牆面',`<a class="cell" href="#/gods/kings">${thumb('k:10')}<span class="tx"><b>重要法老</b><span>14 位統治者與他們的建築</span></span>${chev}</a><a class="cell" href="#/gods/walls">${thumb('k:9')}<span class="tx"><b>看懂牆面</b><span>王名圈、王冠、安卡</span></span>${chev}</a>`)}
 ${grp('延伸閱讀',CH.map(c=>`<a class="cell" href="#/gods/${c[0]}"><span class="tx"><b>${c[1]}</b><span>${c[2]}</span></span>${chev}</a>`).join(''))}</div>`}};
+/* 吃喝與市集 */
+const TBP=['table','eat','ancient','cup','papyrus'],FOOD=TB.eat.groups.flatMap(g=>g[1]),FD=Object.fromEntries(FOOD.map(f=>[f[0],f])),DR=Object.fromEntries(TB.cup.drinks.map(d=>[d[0],d])),RATE=['很喜歡','還可以','不適合我'];
+const eaten=()=>FOOD.filter(f=>st.eat[f[0]]).length,cups=()=>Object.keys(st.cup).sort().reverse();
+const lk=(h,k,t,x)=>`<a class="cell" href="${h}">${thumb(k)}<span class="tx"><b>${t}</b><span>${x}</span></span>${chev}</a>`;
+const eatLk=()=>lk('#/gods/eat','f:koshari',TB.eat.title,`${TB.eat.sub}，已收 ${eaten()} 道`);
+const pills=(n,cur,a,l)=>`<div class="pl2" role="group" aria-label="${l}">${a.map(([v,t])=>`<button data-pill="${n}" data-v="${v}" aria-pressed="${cur==v}">${t}</button>`).join('')}</div>`;
+const srcP=a=>`<p class="gf">來源：${srcs(a)}（需連網開啟）。</p>`;
+const foodBtn=f=>`<button data-food="${f[0]}" class="${st.eat[f[0]]?'got':''}"><img src="img/${IM['f:'+f[0]].f}" width="120" height="120" alt="" loading="lazy" decoding="async"><b>${f[1]}</b><span>${st.eat[f[0]]?md(st.eat[f[0]].d)+' 吃到':f[2]}</span></button>`;
+const foodHTML=id=>{const[,n,en,ar,x,al]=FD[id],e=st.eat[id];return`${pic('f:'+id,n)}<p class="m">${en}　<bdi lang="ar" dir="rtl">${ar}</bdi></p><p>${x}</p>${al?`<p class="gf al">常有：${al}</p>`:''}<button class="btn wide ${e?'alt':'gob'}" data-eat="${id}">${e?'取消「吃到了」':'吃到了'}</button>${e?`<h2 class="gh sg">味道</h2>${pills('eat:'+id,e.r,RATE.map((t,i)=>[i+1,t]),'味道')}<h2 class="gh sg">記一句</h2><textarea class="grp memo" data-eatn="${id}" aria-label="${n}的筆記" placeholder="在哪裡吃的、和誰一起">${esc(e.n||'')}</textarea>`:''}`};
+const cupList=()=>{const c=cups();return c.length?`<ul class="grp cups">${c.map(k=>{const o=st.cup[k],d=DR[o.k]||DR.other;return`<li><div class="cell">${IM['c:'+o.k]?`<img class="th" src="img/${IM['c:'+o.k].f}" width="64" height="64" alt="">`:''}<span class="tx"><b>${d[1]}${o.s?`，${o.s}`:''}</b><span>${[md(o.d),esc(o.p||''),o.r?RATE[o.r-1]:''].filter(Boolean).join('，')}</span>${o.n?`<span class="d">${esc(o.n)}</span>`:''}</span><button class="del" data-delcup="${k}" aria-label="刪除這一筆：${d[1]}">刪除</button></div></li>`}).join('')}</ul>`:'<p class="gf">還沒有記錄。喝完第一杯，從上面加進來。</p>'};
+const cupForm=()=>{const f=st.f;return`<h2 class="gh">喝了什麼</h2><div class="dr">${TB.cup.drinks.map(([k,n])=>`<button data-pill="cup.k" data-v="${k}" aria-pressed="${f['cup.k']==k}">${IM['c:'+k]?`<img src="img/${IM['c:'+k].f}" width="100" height="100" alt="">`:`<i>${ic('<path d="M12 5v14M5 12h14"/>')}</i>`}<span>${n}</span></button>`).join('')}</div>${f['cup.k']&&DR[f['cup.k']][4]?`<p class="gf" role="status">${DR[f['cup.k']][2]} <bdi lang="ar" dir="rtl">${DR[f['cup.k']][3]}</bdi>，${DR[f['cup.k']][4]}</p>`:''}<h2 class="gh sg">甜度</h2>${pills('cup.s',f['cup.s'],TB.cup.sweet.map(x=>[x[0],x[0]]),'甜度')}<h2 class="gh sg">喜歡嗎</h2>${pills('cup.r',f['cup.r'],RATE.map((t,i)=>[i+1,t]),'喜歡程度')}<div class="grp sg2"><label class="cell col"><span class="k">在哪裡</span><input data-f="cup.p" value="${esc(f['cup.p'])}" placeholder="市集的老咖啡館" enterkeyhint="done"></label><label class="cell col"><span class="k">記一句</span><input data-f="cup.n" value="${esc(f['cup.n'])}" placeholder="旁邊的人教我怎麼喝" enterkeyhint="done"></label></div><button class="btn wide gob" data-addcup>記下這一杯</button>`};
+let pq=[];const papRes=()=>{const n=pq.filter(x=>x!=null).length,Q=TB.papyrus;if(n<Q.q.length)return`<p class="gf">還有 ${Q.q.length-n} 項沒看。</p>`;const r=pq[0]=='n'?Q.no:pq[0]=='y'&&!pq.includes('n')&&pq.filter(x=>x=='y').length>2?Q.ok:Q.mid;return`<div class="grp res"><b>${r[0]}</b><p>${r[1]}</p></div><button class="btn wide alt" data-papre>換一張再看一次</button>`};
+const papQ=()=>TB.papyrus.q.map(([t,x],i)=>`<li class="grp"><div class="cell"><span class="tx"><b><span class="num">${i+1}</span>${t}</b><span class="d">${x}</span></span></div>${pills('pap:'+i,pq[i],[['y','是'],['n','不是'],['u','看不出來']],t)}</li>`).join('');
+const vTable=k=>{const T=k=='table'?TB:TB[k],hd=head(T.title,T.sub);
+if(k=='table')return`${hd}<div class="p">${grp('吃',eatLk()+lk('#/gods/ancient','x:bread',TB.ancient.title,TB.ancient.sub))}${grp('喝',lk('#/gods/cup','c:ahwa',TB.cup.title,cups().length?`已記下 ${cups().length} 杯`:TB.cup.sub))}${grp('逛市集',lk('#/gods/papyrus','y:light',TB.papyrus.title,TB.papyrus.sub)+`<a class="cell" href="#/gods/food"><span class="tx"><b>會幾句話</b><span>打招呼、問價錢</span></span>${chev}</a>`)}</div>`;
+if(k=='eat')return`${hd}<div class="p"><progress id="ep" max="${FOOD.length}" value="${eaten()}" aria-label="收集進度"></progress><p class="gf" id="ec">目前 ${eaten()}／${FOOD.length}</p><section><h2 class="gh">吃之前</h2><div class="grp warn">${txt(T.warn)}</div>${srcP(T.warnSrc)}<details class="grp ask"><summary>${T.askT}</summary><p class="gf">${T.askNote}</p>${T.askList.map(([z,a])=>`<p class="ar"><span>${z}</span><bdi lang="ar" dir="rtl">${T.ask} ${a}</bdi></p>`).join('')}</details></section>${T.groups.map(([h,a])=>`<section><h2 class="gh">${h}</h2><div class="alb eat">${a.map(foodBtn).join('')}</div></section>`).join('')}${srcP(T.src)}</div>`;
+if(k=='ancient')return`${hd}<div class="p"><p class="gf">${T.note}</p>${T.items.map(([n,i,a,b,c,r])=>`<article class="grp card anc">${pic(i,n)}<div class="cell"><span class="tx"><b>${n}</b><span class="d">${a}</span><span class="d"><i>今天</i>${b}</span><span class="d"><i>這趟在哪裡看</i>${c}</span><span class="sr">來源：${srcs(r)}</span></span></div></article>`).join('')}</div>`;
+if(k=='cup')return`${hd}<div class="p"><section><h2 class="gh">${T.howT}</h2><div class="grp swt">${T.sweet.map(([z,e,a])=>`<div class="cell"><b>${z}</b><span>${e}</span><bdi lang="ar" dir="rtl">${a}</bdi></div>`).join('')}</div><p class="gf">${T.how}${T.fact}</p>${srcP(T.src)}</section><section id="cf">${cupForm()}</section><section><h2 class="gh">喝過的</h2><div id="cl">${cupList()}</div></section>${noSave()}</div>`;
+return`${hd}<div class="p"><p class="lead">${T.intro}</p><div class="two2">${pic('y:light','紙莎草對著光')}${pic('y:cut','切紙莎草的莖')}</div><ol class="see pq" id="pq">${papQ()}</ol><div id="pr" aria-live="polite">${papRes()}</div><p class="gf">${T.note}</p>${srcP(T.src)}</div>`};
 /* 工具 */
 const pkText=()=>`已準備 ${Object.keys(st.pack).length}／${packing.reduce((n,p)=>n+p[1].length,0)} 項`;
 const T={
@@ -178,11 +202,13 @@ return{root:1,title:'工具',html:`${head('工具','旅途中的行囊')}<div cl
 function exportText(){let o=BK.exportTitle+'\n';for(const d of days){const w=['wake','bf','meet'].map((k,i)=>st.f[`d${d.d}.${k}`]&&['晨喚','早餐','集合'][i]+' '+st.f[`d${d.d}.${k}`]).filter(Boolean).join('、'),n=st.f[`d${d.d}.note`];if(w||n)o+=`\n第 ${d.d} 天 ${md(d.date)} ${d.title}\n${[w,n].filter(Boolean).join('\n')}\n`}
 for(const s of sites){const n=st.f['s.'+s.id];if(n)o+=`\n${s.name}\n${n}\n`}
 const c=[['c.leader','領隊'],['c.tw','台灣聯絡人'],['c.ins','保險']].filter(([k])=>st.f[k]).map(([k,l])=>`${l}：${st.f[k]}`).join('\n');if(c)o+=`\n聯絡\n${c}\n`;
-const fv=sites.filter(s=>st.fav[s.id]).map(s=>s.name).join('、'),se=sites.filter(s=>isDone(s.id)).map(s=>s.name+(st.done[s.id]=='-'?'':`（${md(st.done[s.id])}）`)).join('、');if(fv)o+=`\n收藏：${fv}\n`;if(se)o+=`\n走完：${se}\n`;return o}
+const fv=sites.filter(s=>st.fav[s.id]).map(s=>s.name).join('、'),se=sites.filter(s=>isDone(s.id)).map(s=>s.name+(st.done[s.id]=='-'?'':`（${md(st.done[s.id])}）`)).join('、');if(fv)o+=`\n收藏：${fv}\n`;if(se)o+=`\n走完：${se}\n`;
+const ea=FOOD.filter(f=>st.eat[f[0]]).map(f=>{const e=st.eat[f[0]];return`${f[1]}（${md(e.d)}${e.r?'，'+RATE[e.r-1]:''}）${e.n?' '+e.n:''}`}).join('\n');if(ea)o+=`\n吃到了\n${ea}\n`;
+const cu=cups().reverse().map(k=>{const c=st.cup[k];return[md(c.d),(DR[c.k]||DR.other)[1]+(c.s?`（${c.s}）`:''),c.p,c.r?RATE[c.r-1]:'',c.n].filter(Boolean).join('，')}).join('\n');if(cu)o+=`\n喝一杯\n${cu}\n`;return o}
 /* 導覽：每個分頁各有自己的路徑堆疊與捲動位置 */
 const tabs=['day','sites','map','gods','tools'],stacks={},pos={};let tab='day',trail=[],cur='',mode='';
 const norm=h=>{h=h||'';if(!/^#\/(day|sites|site|map|gods|tools|credits)/.test(h)||h=='#/day/0'||h=='#/day')return'#/day/'+curDay();return h=='#/credits'?'#/tools/credits':h};
-const rootTab=h=>{const v=h.split('/')[1];return v=='site'?null:v};
+const rootTab=h=>{const[,v,a]=h.split('/');return v=='site'||TBP.includes(a)?null:v};
 const isRoot=h=>/^#\/(day\/\d+|sites|map|gods|tools)$/.test(h);
 const view=h=>{const[,v,a]=h.split('/');return v=='site'?vSite(a):v=='sites'?vSites():v=='map'?vMap():v=='gods'?vGods(a):v=='tools'?vTools(a):vDay(+a||curDay())};
 function render(){const h=norm(location.hash),k=()=>tab+h;if(cur)pos[cur]=scrollY;document.querySelectorAll('dialog').forEach(d=>d.close());
@@ -211,6 +237,12 @@ else if(b=t('[data-now]')){const id=location.hash.split('/')[2],w=$('.hw');now[i
 else if(b=t('.mapd .pin'))selPin(+b.dataset.n);else if(b=t('[data-pin]'))selPin(+b.dataset.pin);else if(b=t('[data-zoom]'))MZ?.zoom(+b.dataset.zoom);
 else if(b=t('[data-map]')){const p=t('.pin');openMap(b.dataset.map,b.dataset.at?+b.dataset.at:p?+p.dataset.n:0,b)}
 else if(b=t('[data-img]'))openImg(b.dataset.img,b);else if(b=t('[data-god]'))openGod(b.dataset.god,b);else if(b=t('[data-king]'))openKing(b.dataset.king,b);
+else if(b=t('[data-food]')){const f=FD[b.dataset.food];sheet(f[1],foodHTML(f[0]),b,'food')}
+else if(b=t('[data-eat]')){const id=b.dataset.eat,sb=b.closest('.sb');if(st.eat[id]){if((st.eat[id].n||st.eat[id].r)&&b.dataset.sure!='1'){b.dataset.sure='1';b.textContent='會刪掉這道菜的筆記，再按一次確定';return}delete st.eat[id]}else{st.eat[id]={d:todayStr()};toast('收進收集冊')}save();sb.innerHTML=foodHTML(id);sb.querySelector('[data-eat]').focus({preventScroll:true});const g=$(`[data-food="${id}"]`);if(g)g.outerHTML=foodBtn(FD[id]);if($('#ep')){$('#ep').value=eaten();$('#ec').textContent=`目前 ${eaten()}／${FOOD.length}`}}
+else if(b=t('[data-pill]')){const n=b.dataset.pill,v=b.dataset.v,on=b.getAttribute('aria-pressed')=='true';if(n.startsWith('eat:')){const e=st.eat[n.slice(4)];if(on)delete e.r;else e.r=+v;save()}else if(n.startsWith('pap:')){pq[n.slice(4)]=on?null:v;$('#pr').innerHTML=papRes()}else{if(on)delete st.f[n];else st.f[n]=v;save();if(n=='cup.k'){$('#cf').innerHTML=cupForm();$(`[data-pill="cup.k"][data-v="${v}"]`).focus({preventScroll:true});return}}b.parentNode.querySelectorAll('[data-pill]').forEach(x=>x.setAttribute('aria-pressed',x==b&&!on))}
+else if(t('[data-addcup]')){const f=st.f;if(!f['cup.k'])return toast('先選喝了什麼');let k=Date.now();while(st.cup[k])k++;const o={k:f['cup.k'],d:todayStr()};if(f['cup.s'])o.s=f['cup.s'];if(f['cup.r'])o.r=+f['cup.r'];if(f['cup.p'])o.p=f['cup.p'];if(f['cup.n'])o.n=f['cup.n'];st.cup[k]=o;['k','s','r','p','n'].forEach(x=>delete f['cup.'+x]);save();$('#cf').innerHTML=cupForm();$('#cl').innerHTML=cupList();toast('記下了')}
+else if(b=t('[data-delcup]')){if(b.dataset.sure!='1'){b.dataset.sure='1';b.textContent='確定刪除';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='刪除'}},4000);return}delete st.cup[b.dataset.delcup];save();$('#cl').innerHTML=cupList()}
+else if(t('[data-papre]')){pq=[];$('#pq').innerHTML=papQ();$('#pr').innerHTML=papRes();$('#pq').scrollIntoView({block:'center'})}
 else if(b=t('[data-close]'))shut(b.closest('dialog'));
 else if(b=t('[data-fav]')){const on=flip(st.fav,b.dataset.fav);b.setAttribute('aria-pressed',on);toast(on?'已收藏':'已取消收藏')}
 else if(b=t('[data-tour]'))openTour(b.dataset.tour,b,b.dataset.at?+b.dataset.at:-1);
@@ -220,7 +252,7 @@ else if(t('[data-export]')){$('#ex').innerHTML=`<textarea readonly class="grp me
 else if(t('[data-share]'))navigator.share({title:BK.exportTitle,text:exportText()}).catch(()=>{})});
 function pick(b){cy=+b.dataset.city;document.querySelectorAll('[data-city]').forEach(x=>x.classList.toggle('on',x==b));$('#city').innerHTML=cityHTML()}
 document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-city]');if(b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(b)}const g=e.target.closest?.('[data-seg]');if(g&&/^Arrow(Left|Right)$/.test(e.key)){const n=e.key=='ArrowLeft'?g.previousElementSibling:g.nextElementSibling;n?.focus();n?.click()}if(e.target.id=='q'&&e.key=='Enter')e.target.blur()});
-document.addEventListener('input',e=>{const t=e.target;if(t.id=='q'){q=t.value;$('#hits').innerHTML=hitHTML()}else if(t.dataset.f){if(t.value)st.f[t.dataset.f]=t.value;else delete st.f[t.dataset.f];save()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='q'){q=t.value;$('#hits').innerHTML=hitHTML()}else if(t.dataset.eatn){const e=st.eat[t.dataset.eatn];if(t.value)e.n=t.value;else delete e.n;save()}else if(t.dataset.f){if(t.value)st.f[t.dataset.f]=t.value;else delete st.f[t.dataset.f];save()}});
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d.chk){const[id]=d.chk.split(':');if(flip(st.chk,d.chk)){delete st.skip[d.chk];save()}const nu=settle(S[id],todayStr());refresh(id);TR?.sync();if(nu&&!TR){document.querySelector('dialog.mapd')?.close();openTour(id,$('.gob'),'end')}}if(d.pack){flip(st.pack,d.pack);$('#pk').textContent=pkText()}});
 /* 隔天重新打開時換到當天 */
 let last=todayStr();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayStr()!=last){last=todayStr();if(tab=='day'&&stacks.day.length==1)go('#/day/'+curDay(),'replace')}});

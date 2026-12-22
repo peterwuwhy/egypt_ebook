@@ -1,12 +1,12 @@
 import fs from'fs';import crypto from'crypto';import{execFileSync}from'child_process';
 import a from'./content/sites1.js';import b from'./content/sites2.js';import sources from'./content/sources.js';import*as trip from'./content/trip.js';import diagrams from'./src/diagrams.js';import route from'./src/route.js';
-import more,{chapters}from'./content/more.js';import tour from'./content/tour.js';import book from'./content/book.js';
+import more,{chapters}from'./content/more.js';import tour from'./content/tour.js';import book from'./content/book.js';import find from'./content/find.js';import table from'./content/table.js';
 const images=JSON.parse(fs.readFileSync('content/images.json','utf8'));const files=fs.readdirSync('../img').filter(f=>/\.(jpg|png)$/.test(f)).sort();
 const maps=JSON.parse(fs.readFileSync('content/maps.json','utf8'));for(const s of[...a,...b])if(maps[s.id])maps[s.id].svg=maps[s.id].svg.replace('NAME',s.name);
 const sites=[...a,...b],R=f=>fs.readFileSync(f,'utf8');const T={...trip};
 const buildDate='2026/12/23';
 const css=R('src/style.css')+R('maps/map.css');
-const data={sites,sources,trip:T,diagrams,routeMap:route(trip.cities,book.mapLabel),buildDate,more,chapters,images,files,maps,tour,book};
+const data={sites,sources,trip:T,diagrams,routeMap:route(trip.cities,book.mapLabel),buildDate,more,chapters,images,files,maps,tour,book,find,table};
 const app=R('src/app.js'),version=crypto.createHash('sha1').update(css+app+JSON.stringify(data)+R('src/sw.js')).digest('hex').slice(0,10);data.version=version;
 const I={day:'<circle cx="12" cy="12" r="4.500"/><path d="M7 11Q3 8 .8 9.200 2 14 7.400 14M17 11q4-3 6.200-1.800Q22 14 16.600 14"/>',sites:'<path d="M1.500 20L9 7l7.500 13zM14 12l2.500-4L23 20h-6"/>',map:'<path d="M2 11q1 7 6 7h8q5 0 6-7-3 3-7 3H9q-4 0-7-3zM9 14V6h6v8"/>',gods:'<path d="M2 10q10-8 20 0-10 7-20 0zM8 13.500L7 20M14 13q0 5 4 5 2 0 1.500-2M3 6q9-6 18 0"/><circle cx="12" cy="10" r="2.200"/>',tools:'<path d="M5 9h14l1.500 12h-17zM8.500 9V7a3.500 3.500 0 017 0v2M9 14h6"/>'};
 const tabs=[['day','今天','#/day/0'],['sites','景點','#/sites'],['map','路線','#/map'],['gods','圖鑑','#/gods'],['tools','工具','#/tools']].map(([k,n,h])=>`<a href="${h}" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>${n}</a>`).join('');
