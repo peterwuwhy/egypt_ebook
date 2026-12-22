@@ -12,14 +12,19 @@ S={s['id']:s for s in D['sites']};assert len(S)==31
 used={i for d in D['trip']['days'] for i in d['sites']};assert used==set(S),used^set(S)
 for d in D['trip']['days']:
     for i in d['sites']:assert d['d'] in S[i]['days'],i
-for s in S.values():
-    if s.get('plan'):
-        a={x[3] for x in s['see'] if len(x)>3};b={int(x) for x in re.findall(r'data-n="(\d)"',D['diagrams'][s['plan']])};assert a==b,(s['id'],a,b)
+MP=D['maps'];assert len(MP)==15
+for k,m in MP.items():
+    P=[(int(n),float(x),float(y)) for n,x,y in re.findall(r'data-n="(\d)" transform="translate\(([-\d.]+) ([-\d.]+)\)',m['svg'])]
+    assert sorted(p[0] for p in P)==m['pins'] and all(1<=n<=len(S[k]['see']) and 8<=x<=352 and 8<=y<=m['h']-8 for n,x,y in P),(k,P)
+    for a in P:
+        for b in P:assert a[0]==b[0] or ((a[1]-b[1])**2+(a[2]-b[2])**2)**.5>=20,(k,a,b)
+    assert '公尺' in m['svg'] and '北' in m['svg'] and 'NAME' not in m['svg']
 IM=D['images']
 for k,i in IM.items():
     assert os.path.exists('../img/'+i['f']) and i['page'].startswith('https://commons.wikimedia.org/') and i['lic'] and i['by'],k
     if ':' in k and k.split(':')[0] in S and k[-1].isdigit():assert int(k.split(':')[1])<len(S[k.split(':')[0]]['see']),k
 for s in S:assert s+':h' in IM,s
+assert all(IM[k]['f'] for k in D['dayArt'][1:]) and sum('a:'+s in IM for s in S)==20,sum('a:'+s in IM for s in S)
 assert set(D['more'])==set(S)
 for g in D['trip']['gods']:assert 'g:'+g[0] in IM
 with sync_playwright() as p:
@@ -41,15 +46,27 @@ with sync_playwright() as p:
     g.set_viewport_size({'width':390,'height':844})
     g.emulate_media(reduced_motion='no-preference')
     # iOS 導覽流程：清單 → 景點 → 返回要回到原位；分頁各自記住位置
-    g.goto(B);g.reload();W(g,300);g.click('nav.tabs [data-t=day]');g.click('[data-day="12"]');W(g);g.evaluate('scrollTo(0,420)');W(g)
-    g.click('a[href="#/site/dendera"]');W(g,500);assert g.evaluate('scrollY')==0 and g.get_attribute('nav.tabs [data-t=day]','aria-current') and '第 12 天' in g.inner_text('.nb .l')
+    g.goto(B);g.reload();W(g,300);g.click('nav.tabs [data-t=day]');g.click('[data-day="12"]');W(g);g.evaluate('scrollTo(0,870)');W(g)
+    g.click('a[href="#/site/dendera"]');W(g,500);assert g.evaluate('scrollY')==0,g.evaluate('scrollY')
+    assert g.get_attribute('nav.tabs [data-t=day]','aria-current') and '第 12 天' in g.inner_text('.nb .l')
     g.click('nav.tabs [data-t=gods]');W(g);assert g.inner_text('h1')=='圖鑑';g.click('a[href="#/gods/kings"]');W(g,400)
     g.click('nav.tabs [data-t=day]');W(g);assert g.inner_text('h1')=='丹德拉神殿'
-    g.click('[data-back]');W(g,400);assert '第 12 天' in g.inner_text('.dn') and abs(g.evaluate('scrollY')-420)<3,g.evaluate('scrollY')
+    g.click('[data-back]');W(g,400);assert '第 12 天' in g.inner_text('.dn') and abs(g.evaluate('scrollY')-870)<3,g.evaluate('scrollY')
     g.click('nav.tabs [data-t=gods]');W(g);assert g.inner_text('h1')=='重要法老';g.click('nav.tabs [data-t=gods]');W(g);assert g.inner_text('h1')=='圖鑑'
     g.click('[data-god=horus]');W(g,450);assert '雙冠' in g.inner_text('dialog');g.keyboard.press('Escape');W(g,300);assert g.locator('dialog').count()==0 and g.evaluate("document.activeElement.dataset.god")=='horus'
     g.click('[data-god=sobek]');W(g,450);g.click('dialog a.btn');W(g,400);assert g.inner_text('h1')=='孔翁波雙神殿' and g.locator('dialog').count()==0;g.go_back();W(g,300);assert g.inner_text('h1')=='圖鑑'
     go('#/site/giza');g.click('[data-seg="1"]');W(g);g.click('[data-seg="2"]');W(g);assert '幽閉恐懼' in g.inner_text('#sb');g.click('[data-seg="0"]')
+    # 全螢幕地圖：點編號、縮放、雙指、拖曳、勾選同步
+    go('#/site/karnak');g.evaluate("document.querySelector('.mw').scrollIntoView({block:'center'})");W(g);g.locator('.mw .pin').nth(3).click();W(g,900);assert '大柱廳' in g.inner_text('.mapd .mi')
+    vb=lambda:[float(x) for x in g.get_attribute('.mz>.mp','viewBox').split()];a=vb();g.click('[data-zoom="1.6"]');W(g,500);assert vb()[2]<a[2]*.7
+    q=g.locator('.mz').bounding_box();X,Y=q['x']+q['width']/2-70,q['y']+q['height']/2+40;a=vb();cd=c.new_cdp_session(g)
+    T=lambda ty,*p:cd.send('Input.dispatchTouchEvent',{'type':ty,'touchPoints':[{'x':x,'y':y,'id':i} for i,(x,y) in enumerate(p)]})
+    T('touchStart',(X,Y));[T('touchMove',(X+k*6,Y+k*6)) for k in range(1,9)];T('touchEnd');W(g);assert vb()[0]<a[0] and vb()[1]<a[1] and g.locator('dialog').count()==1
+    a=vb();T('touchStart',(X,Y),(X+120,Y));[T('touchMove',(X+k*4,Y),(X+120-k*4,Y)) for k in range(1,9)];T('touchEnd');W(g);assert vb()[2]>a[2]*1.2 and g.locator('dialog').count()==1
+    g.click('[data-pin="6"]');W(g,500);assert '聖湖' in g.inner_text('.mapd .mi');g.check('.mapd [data-chk]');g.click('.mapd [data-close]');W(g,350);assert g.is_checked('#sb [data-chk="karnak:5"]')
+    g.click('[data-now="1"]');W(g);assert 'a_karnak' not in g.get_attribute('.hero img','src');g.click('[data-now="0"]');W(g);assert 'a_karnak' in g.get_attribute('.hero img','src')
+    go('#/site/esna-lock');assert g.get_attribute('[data-now="1"]','aria-pressed')=='true';g.click('[data-now="0"]');W(g);assert 'a_esna' in g.get_attribute('.hero img','src')
+    go('#/site/gem');assert g.locator('[data-now]').count()==0
     go('#/day/8');g.fill('[data-f="d8.wake"]','05:30');g.fill('[data-f="d8.note"]','房號 101 <b>&')
     go('#/site/giza');g.check('[data-chk="giza:1"]');g.click('[data-seen]');g.click('.nb [data-fav]');assert g.inner_text('.toast')=='已收藏'
     c.set_offline(True);srv.shutdown();srv.server_close();g.close();g=c.new_page();g.on('pageerror',lambda e:err.append(str(e)))

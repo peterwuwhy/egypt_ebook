@@ -1928,5 +1928,472 @@
 "lurl": "",
 "page": "https://commons.wikimedia.org/wiki/File:08_red_pyramid.jpg",
 "cap": ""
+},
+"a:giza": {
+"f": "a_giza.jpg",
+"w": 1400,
+"h": 889,
+"by": "David Roberts 原畫，Louis Haghe 石版",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:The_Great_Sphinx,_Pyramids_of_Gizeh-1839)_by_David_Roberts,_RA.jpg",
+"cap": "吉薩：人面獅身像與金字塔"
+},
+"a:giza2": {
+"f": "a_giza2.jpg",
+"w": 1400,
+"h": 949,
+"by": "David Roberts 原畫，Louis Haghe 石版，Wellcome Collection",
+"lic": "CC BY 4.0",
+"lurl": "https://creativecommons.org/licenses/by/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sandstorm_approaching_the_sphinx_at_G%C3%AEza_at_sunset,_Egypt._C_Wellcome_V0049386.jpg",
+"cap": "吉薩：沙漠風暴逼近"
+},
+"a:citadel": {
+"f": "a_citadel.jpg",
+"w": 993,
+"h": 662,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:The_entrance_to_the_citadel_of_Cairo_-_David_Roberts,_R.A._LCCN2002718718.tif",
+"cap": "開羅城堡的入口"
+},
+"a:muhammad-ali": {
+"f": "a_muhammad-ali.jpg",
+"w": 1400,
+"h": 925,
+"by": "David Roberts 原畫，Louis Haghe 石版，Wellcome Collection",
+"lic": "CC BY 4.0",
+"lurl": "https://creativecommons.org/licenses/by/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Cairo_with_the_residence_of_Mehemet_Ali_in_the_citadel,_Egyp_Wellcome_V0049375.jpg",
+"cap": "開羅城堡，穆罕默德．阿里的住所",
+"note": "當時這座清真寺還在興建，畫上是城堡的遠景。"
+},
+"a:khan": {
+"f": "a_khan.jpg",
+"w": 955,
+"h": 1400,
+"by": "David Roberts 原畫，Louis Haghe 石版，克利夫蘭美術館",
+"lic": "CC0",
+"lurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"page": "https://commons.wikimedia.org/wiki/File:Louis_Haghe_-_Egypt_and_Nubia,_Volume_III-_Bazaar_of_the_Coppersmiths,_Cairo_-_2012.190_-_Cleveland_Museum_of_Art.jpg",
+"cap": "開羅：銅匠市集"
+},
+"a:khan2": {
+"f": "a_khan2.jpg",
+"w": 951,
+"h": 1400,
+"by": "David Roberts 原畫，Louis Haghe 石版，Wellcome Collection",
+"lic": "CC BY 4.0",
+"lurl": "https://creativecommons.org/licenses/by/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:The_bazaar_of_the_silk_merchants_in_Cairo_with_a_man_smoking_Wellcome_V0019279.jpg",
+"cap": "開羅：絲綢市集"
+},
+"a:old-cairo": {
+"f": "a_old-cairo.jpg",
+"w": 850,
+"h": 1212,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:The_nilometer,_Island_of_Rhoda_-_David_Roberts,_R.A._LCCN2002718731.tif",
+"cap": "開羅羅達島的尼羅河水位計",
+"note": "畫的是舊開羅旁羅達島上的尼羅河水位計，不在行程內。"
+},
+"a:philae": {
+"f": "a_philae.jpg",
+"w": 962,
+"h": 665,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:General_view_of_the_island_of_Philae_Nubia_Nov_18th_1838_-_David_Roberts,_R.A._LCCN2002717593.tif",
+"cap": "費拉島全景"
+},
+"a:philae2": {
+"f": "a_philae2.jpg",
+"w": 1400,
+"h": 974,
+"by": "David Roberts 原畫，Louis Haghe 石版",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Roberts%26Haghe_The_hypaethral_Temple_at_Philae_called_the_bed_of_Pharoah.jpg",
+"cap": "費拉島：圖拉真亭"
+},
+"a:philae3": {
+"f": "a_philae3.jpg",
+"w": 967,
+"h": 1400,
+"by": "David Roberts 原畫，Louis Haghe 石版，Wellcome Collection",
+"lic": "CC BY 4.0",
+"lurl": "https://creativecommons.org/licenses/by/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Decorated_pillars_in_the_portico_of_the_temple_at_Philae,_Eg_Wellcome_V0049304.jpg",
+"cap": "費拉神殿柱廳"
+},
+"a:abu-simbel": {
+"f": "a_abu-simbel.jpg",
+"w": 920,
+"h": 610,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Front_elevation_of_the_Great_Temple_of_Aboosimble_Nubia_-_David_Roberts,_R.A._LCCN2002718662.tif",
+"cap": "阿布辛貝大神殿正面"
+},
+"a:abu-simbel2": {
+"f": "a_abu-simbel2.jpg",
+"w": 928,
+"h": 620,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Interior_of_the_Temple_of_Aboo-Simbel_Novr_9th_1838_Nubia_-_David_Roberts,_R.A._LCCN2002717581.tif",
+"cap": "阿布辛貝大神殿內部"
+},
+"a:abu-simbel3": {
+"f": "a_abu-simbel3.jpg",
+"w": 1400,
+"h": 1189,
+"by": "David Roberts 原畫，Louis Haghe 石版，Wellcome Collection",
+"lic": "CC BY 4.0",
+"lurl": "https://creativecommons.org/licenses/by/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Statuary_of_Egyptian_deities_in_the_temple_at_Abu_Simbel,_Eg_Wellcome_V0049314.jpg",
+"cap": "阿布辛貝的聖所"
+},
+"a:nubian-village": {
+"f": "a_nubian-village.jpg",
+"w": 1400,
+"h": 1003,
+"by": "David Roberts 原畫，Louis Haghe 石版，Wellcome Collection",
+"lic": "CC BY 4.0",
+"lurl": "https://creativecommons.org/licenses/by/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Group_of_Nubians_with_weapons,_Egypt._Coloured_lithograph_by_Wellcome_V0049326.jpg",
+"cap": "一群努比亞人",
+"note": "畫的是努比亞地區的人，不是這座村子。"
+},
+"a:kom-ombo": {
+"f": "a_kom-ombo.jpg",
+"w": 1400,
+"h": 932,
+"by": "David Roberts 原畫，Louis Haghe 石版，克利夫蘭美術館",
+"lic": "CC0",
+"lurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"page": "https://commons.wikimedia.org/wiki/File:Louis_Haghe_-_Egypt_and_Nubia,_Volume_II-_Kom-Ombo_-_2012.162_-_Cleveland_Museum_of_Art.jpg",
+"cap": "孔翁波神殿"
+},
+"a:edfu": {
+"f": "a_edfu.jpg",
+"w": 1400,
+"h": 901,
+"by": "David Roberts 原畫，Louis Haghe 石版，Wellcome Collection",
+"lic": "CC BY 4.0",
+"lurl": "https://creativecommons.org/licenses/by/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Columns_of_the_temple_at_Idfu,_Egypt._Coloured_lithograph_Wellcome_V0049311.jpg",
+"cap": "艾德芙神殿的柱廊"
+},
+"a:edfu2": {
+"f": "a_edfu2.jpg",
+"w": 1400,
+"h": 942,
+"by": "David Roberts 原畫，Louis Haghe 石版，克利夫蘭美術館",
+"lic": "CC0",
+"lurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"page": "https://commons.wikimedia.org/wiki/File:Louis_Haghe_-_Egypt_and_Nubia-_Volume_I_-_No._32,_View_from_under_the_Portico_of_the_Tem_-_1953.513_-_Cleveland_Museum_of_Art.jpg",
+"cap": "從艾德芙柱廊看塔門"
+},
+"a:esna-lock": {
+"f": "a_esna-lock.jpg",
+"w": 797,
+"h": 587,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Temple_at_Esneh_Nov_25th_1838_-_David_Roberts,_R.A._LCCN2002717591.tif",
+"cap": "伊斯納鎮上的神殿",
+"note": "畫的是伊斯納鎮上的神殿，不是水閘。"
+},
+"a:luxor-temple": {
+"f": "a_luxor-temple.jpg",
+"w": 771,
+"h": 1155,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Luxor_Decr_1st_1838_-_David_Roberts,_R.A._LCCN2002717589.tif",
+"cap": "路克索：方尖碑與巨像"
+},
+"a:luxor-temple2": {
+"f": "a_luxor-temple2.jpg",
+"w": 921,
+"h": 646,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:General_view_of_the_ruins_of_Luxor_from_the_Nile_1838_-_David_Roberts,_R.A._LCCN2002717583.tif",
+"cap": "從尼羅河看路克索"
+},
+"a:memnon": {
+"f": "a_memnon.jpg",
+"w": 899,
+"h": 591,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Thebes_Decr_4th_1838_-_David_Roberts,_R.A._LCCN2002717579.tif",
+"cap": "曼儂巨像"
+},
+"a:valley-kings": {
+"f": "a_valley-kings.jpg",
+"w": 900,
+"h": 602,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Entrance_to_the_tombs_of_the_kings_of_Thebes-Bab-el-Malouk_-_David_Roberts,_R.A._LCCN2002718694.tif",
+"cap": "帝王谷入口"
+},
+"a:medinet-habu": {
+"f": "a_medinet-habu.jpg",
+"w": 905,
+"h": 605,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Medinet_Abou,_Thebes_-_David_Roberts,_R.A._LCCN2002718677.tif",
+"cap": "哈布神殿的庭院"
+},
+"a:karnak": {
+"f": "a_karnak.jpg",
+"w": 769,
+"h": 1123,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Thebes_great_hall_at_Karnac_Nov_28,_1838_-_David_Roberts,_R.A._LCCN2002717587.tif",
+"cap": "卡納克大柱廳"
+},
+"a:karnak2": {
+"f": "a_karnak2.jpg",
+"w": 1400,
+"h": 958,
+"by": "David Roberts 原畫，Louis Haghe 石版，Wellcome Collection",
+"lic": "CC BY 4.0",
+"lurl": "https://creativecommons.org/licenses/by/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sunset_over_the_ruins_at_Karnac,_Thebes,_Egypt._Coloured_lit_Wellcome_V0049322.jpg",
+"cap": "卡納克遺跡"
+},
+"a:dendera": {
+"f": "a_dendera.jpg",
+"w": 921,
+"h": 603,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Dendera_Decr_7th_1838_-_David_Roberts,_R.A._LCCN2002718653.tif",
+"cap": "丹德拉神殿正面"
+},
+"a:djoser": {
+"f": "a_djoser.jpg",
+"w": 957,
+"h": 581,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:View_on_the_Nile_looking_towards_the_pyramids_of_Dashour_and_Taccara_-_David_Roberts,_R.A._LCCN2002717571.tif",
+"cap": "從尼羅河遠望達舒爾與沙卡拉的金字塔",
+"note": "這是河上的遠景，畫家沒有近畫這座金字塔。"
+},
+"d:1": {
+"f": "d_1.jpg",
+"w": 914,
+"h": 653,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Pyramids_of_Gerzah,_from_the_Nile_-_David_Roberts,_R.A._LCCN2002717570.tif",
+"cap": "從尼羅河看吉薩金字塔"
+},
+"d:3": {
+"f": "d_3.jpg",
+"w": 965,
+"h": 624,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Pyramids_of_Geezeh_-_David_Roberts,_R.A._LCCN2002718684.tif",
+"cap": "吉薩的金字塔"
+},
+"d:5": {
+"f": "d_5.jpg",
+"w": 1091,
+"h": 701,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Cairo_looking_west_-_David_Roberts,_R.A._LCCN2002718716.tif",
+"cap": "向西眺望開羅"
+},
+"d:13": {
+"f": "d_13.jpg",
+"w": 1400,
+"h": 969,
+"by": "David Roberts 原畫，Louis Haghe 石版，Wellcome Collection",
+"lic": "CC BY 4.0",
+"lurl": "https://creativecommons.org/licenses/by/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mountain_range_seen_over_the_Nile_from_the_temple_at_Luxor,_Wellcome_V0049319.jpg",
+"cap": "從路克索神殿看西岸群山"
+},
+"d:15": {
+"f": "d_15.jpg",
+"w": 1400,
+"h": 992,
+"by": "David Roberts 原畫，Louis Haghe 石版，Wellcome Collection",
+"lic": "CC BY 4.0",
+"lurl": "https://creativecommons.org/licenses/by/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:The_ferry_to_G%C3%AEza_across_the_Nile,_Egypt._Coloured_lithograp_Wellcome_V0049387.jpg",
+"cap": "前往吉薩的尼羅河渡口"
+},
+"d:9": {
+"f": "d_9.jpg",
+"w": 987,
+"h": 598,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:General_view_of_Esouan_and_the_island_of_Elephantine_-_David_Roberts,_R.A._LCCN2002718688.tif",
+"cap": "亞斯文與象島"
+},
+"a:memnon2": {
+"f": "a_memnon2.jpg",
+"w": 1400,
+"h": 910,
+"by": "David Roberts 原畫，Louis Haghe 石版，Wellcome Collection",
+"lic": "CC BY 4.0",
+"lurl": "https://creativecommons.org/licenses/by/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Colossal_statues_of_Memnon,_seen_during_the_flooding_of_the_Wellcome_V0049353.jpg",
+"cap": "洪水季節的曼儂巨像"
+},
+"m:dawn": {
+"f": "m_dawn.jpg",
+"w": 1000,
+"h": 999,
+"by": "Claude Valette",
+"lic": "CC BY 2.0",
+"lurl": "https://creativecommons.org/licenses/by/2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tutankhamun_Pectoral_with_a_scarab_beetle_2019_(cropped).jpg",
+"cap": "圖坦卡門的聖甲蟲胸飾"
+},
+"m:dusk": {
+"f": "m_dusk.jpg",
+"w": 1000,
+"h": 720,
+"by": "古埃及紙莎草",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Thoth_and_Khepri_from_the_Papyrus_of_Imenemsauf.jpg",
+"cap": "伊門恩薩夫紙莎草：托特與凱布利同乘太陽船"
+},
+"m:night": {
+"f": "m_night.jpg",
+"w": 1000,
+"h": 684,
+"by": "古埃及壁畫",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Book_of_Gates_Barque_of_Ra_(cropped2).jpg",
+"cap": "拉美西斯一世墓的《門之書》：太陽神乘船穿過冥界"
+},
+"m:gods": {
+"f": "m_gods.jpg",
+"w": 1000,
+"h": 964,
+"by": "Nina de Garis Davies 摹本，大都會藝術博物館",
+"lic": "CC0",
+"lurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"page": "https://commons.wikimedia.org/wiki/File:Anubis_Weighing_the_Heart,_Tomb_of_Nakhtamun_MET_33.8.21_EGDP019648_Cropped.jpg",
+"cap": "納克特阿蒙墓：阿努比斯秤量心臟（摹本）"
+},
+"m:kings": {
+"f": "m_kings.jpg",
+"w": 786,
+"h": 1000,
+"by": "Nina de Garis Davies 摹本，大都會藝術博物館",
+"lic": "CC0",
+"lurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"page": "https://commons.wikimedia.org/wiki/File:Amenhotep_III_and_his_Mother,_Mutemwia,_in_a_Kiosk_MET_DP324296.jpg",
+"cap": "阿蒙霍特普三世與母后（摹本）"
+},
+"m:walls": {
+"f": "m_walls.jpg",
+"w": 890,
+"h": 1000,
+"by": "Nina de Garis Davies 摹本，大都會藝術博物館",
+"lic": "CC0",
+"lurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"page": "https://commons.wikimedia.org/wiki/File:Deceased_and_His_Mother_Receive_Wine,_Tomb_of_Nebamun_and_Ipuky_MET_eg30.4.106.jpg",
+"cap": "尼巴蒙與伊普基墓：母子受酒（摹本）"
+},
+"m:chap": {
+"f": "m_chap.jpg",
+"w": 1000,
+"h": 377,
+"by": "Nina de Garis Davies 摹本，大都會藝術博物館",
+"lic": "CC0",
+"lurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"page": "https://commons.wikimedia.org/wiki/File:Funeral_Procession,_Tomb_of_Ramose_MET_vs29north4.jpg",
+"cap": "拉摩斯墓：送葬隊伍（摹本）"
+},
+"m:sun": {
+"f": "m_sun.png",
+"w": 900,
+"h": 143,
+"by": "商博良《埃及萬神殿》，Dubois 繪，1823 年",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Champollion_-_Panth%C3%A9on_%C3%A9gyptien,_1823_(page_271_crop).jpg",
+"cap": "展翅的太陽，貝德特的荷魯斯"
+},
+"m:scarab": {
+"f": "m_scarab.png",
+"w": 900,
+"h": 246,
+"by": "商博良《埃及萬神殿》，Dubois 繪，1823 年",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Champollion_-_Panth%C3%A9on_%C3%A9gyptien,_1823_(page_205_crop).jpg",
+"cap": "展翅的聖甲蟲"
+},
+"o:lotus": {
+"f": "o_lotus.jpg",
+"w": 126,
+"h": 147,
+"by": "Owen Jones《裝飾法則》",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:The_grammar_of_ornament_(1868)_(14587331070).jpg",
+"cap": "蓮花與葡萄邊飾"
+},
+"a:bent": {
+"f": "a_djoser.jpg",
+"w": 957,
+"h": 581,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:View_on_the_Nile_looking_towards_the_pyramids_of_Dashour_and_Taccara_-_David_Roberts,_R.A._LCCN2002717571.tif",
+"cap": "從尼羅河遠望達舒爾與沙卡拉的金字塔",
+"note": "畫的是達舒爾與沙卡拉一帶的河上遠景，畫家沒有近畫這座金字塔。"
+},
+"a:red-pyramid": {
+"f": "a_djoser.jpg",
+"w": 957,
+"h": 581,
+"by": "David Roberts 原畫，Louis Haghe 石版，美國國會圖書館",
+"lic": "公有領域",
+"lurl": "",
+"page": "https://commons.wikimedia.org/wiki/File:View_on_the_Nile_looking_towards_the_pyramids_of_Dashour_and_Taccara_-_David_Roberts,_R.A._LCCN2002717571.tif",
+"cap": "從尼羅河遠望達舒爾與沙卡拉的金字塔",
+"note": "畫的是達舒爾與沙卡拉一帶的河上遠景，畫家沒有近畫這座金字塔。"
 }
 }

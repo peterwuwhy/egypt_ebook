@@ -23,21 +23,21 @@ section{margin-top:28px}
 .nb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ib{width:44px;justify-content:center}.star[aria-pressed=true] svg{fill:currentColor}
 .nb button:active,.btn:active{opacity:.55}
-/* 大標題，下緣是墓室壁畫的彩色方塊邊飾 */
+/* 大標題，下緣是《裝飾法則》收錄的蓮花葡萄邊飾 */
 .lg,.sky{background:var(--lapis);color:#fff}
-.lg{padding:2px 16px 26px;position:relative}
-.lg:after,.dw:after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:repeating-linear-gradient(90deg,#2f6fb5 0 14px,#0d1b36 14px 16px,#edb84a 16px 20px,#0d1b36 20px 22px,#b8432a 22px 36px,#0d1b36 36px 38px,#fff6df 38px 42px,#0d1b36 42px 44px,#2f9c98 44px 58px,#0d1b36 58px 60px,#edb84a 60px 64px,#0d1b36 64px 66px);border-top:2px solid #0d1b36}
+.lg{padding:2px 16px 42px;position:relative}
+.lg:after,.dw:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:#e0ab1a url(img/o_lotus.jpg) 50% 0/auto 100%}
 h1{font-family:var(--serif);font-weight:900;font-size:2rem}
 .lg p{color:#c9d8ee;font-size:.88rem;margin-top:2px}
-.wg{max-width:300px;margin:0 auto 8px}.wg svg,.empty svg{display:block;width:100%}
+.wg{display:block;width:100%;max-width:420px;margin:2px auto 12px}
 /* 今天：天空 */
-.sky{position:relative;margin-top:-1px}.scene{display:block;width:100%;height:200px}
+.sky{position:relative}.art{display:block;width:100%;position:relative}.art img{display:block;width:100%;height:min(46vh,380px);object-fit:cover}.art:after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(#12305c00,var(--lapis))}
+.phs{display:flex;align-items:center;gap:12px;color:#fff;margin-top:12px;min-height:48px;font-size:.92rem;line-height:1.4;width:100%}.phs img{width:64px;height:44px;border-radius:8px;object-fit:cover;flex:none}.phs .sun{object-fit:contain}
 .st{padding:14px 16px 10px}.st h1{font-size:1.75rem}.dn{color:var(--och);font-weight:600;font-size:.95rem;display:flex;align-items:center;gap:8px}.ph1{color:#c9d8ee;font-size:.88rem;margin-top:2px}
 .now{background:var(--och);color:#12203c;font-size:.76rem;padding:1px 8px;border-radius:5px}
-.days{display:flex;overflow-x:auto;scrollbar-width:none;padding:26px 8px 20px}.dw{position:relative;background:var(--lapis)}.days::-webkit-scrollbar{display:none}
+.days{display:flex;overflow-x:auto;scrollbar-width:none;padding:10px 8px 38px}.dw{margin-top:-1px;position:relative;background:var(--lapis)}.days::-webkit-scrollbar{display:none}
 .days button{position:relative;flex:0 0 56px;height:56px;text-align:center;line-height:1.2;border-radius:12px;color:#fff}
 .days b{display:block;font-size:1.2rem}.days small{font-size:.76rem;color:#c3d1e8}
-.days svg{position:absolute;width:52px;left:2px;top:-25px}
 .days [aria-current]{background:var(--och);color:#12203c}.days [aria-current] small{color:#12203c}.days .today:not([aria-current]) b{color:var(--och);text-decoration:underline;text-underline-offset:4px}
 /* 分組清單 */
 .gh{font-size:.88rem;font-weight:600;color:var(--mut);padding:0 14px 7px}
@@ -73,7 +73,8 @@ main>.p>.seg:has(+#sb){position:sticky;top:calc(var(--nav) + env(safe-area-inset
 /* 圖片 */
 .ph{margin:0}.ph button{display:block;width:100%}.ph img{display:block;width:100%;max-height:62vh;object-fit:cover;background:var(--soft)}.ph figcaption{padding:7px 14px 0;font-size:.82rem;color:var(--mut)}
 section>.ph{margin-bottom:10px;border-radius:14px;overflow:hidden}
-.hero img{height:44vh;max-height:380px}.hero figcaption{display:none}
+.hw{position:relative;background:var(--lapis)}.hero img{height:46vh;max-height:420px}.hs{position:absolute;right:12px;top:12px;display:flex;background:#0b1c3dcc;border-radius:12px;padding:2px}.hs button{min-height:44px;min-width:60px;text-align:center;color:#fff;border-radius:10px;font-size:.92rem;font-weight:600}.hs [aria-pressed=true]{background:var(--och);color:#12203c}.hc{padding:9px 16px 0;color:#c9d8ee;font-size:.82rem;line-height:1.5}.hw+.lg{padding-top:9px;margin-top:-1px}.olds .ph+.ph{margin-top:14px}.olds img{border-radius:14px}
+.hero figcaption{display:none}
 .hero+.lg{padding-top:14px}
 /* 觀看重點 */
 .see{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:14px}.see .cell{align-items:flex-start;padding:13px 14px 15px}.see .cell:before{display:none!important}
@@ -83,7 +84,7 @@ section>.ph{margin-bottom:10px;border-radius:14px;overflow:hidden}
 .btn{display:inline-block;background:var(--lapis);color:#fff;font-weight:600;min-height:50px;padding:12px 20px;border-radius:14px;text-decoration:none;text-align:center;margin-top:18px}.wide{display:block;width:100%;margin-top:26px}
 @media(prefers-color-scheme:dark){.btn{background:#1f4a85}}
 .btn[aria-pressed=true],.alt{background:var(--fill);color:var(--ink)}
-.empty{text-align:center;padding:50px 20px;color:var(--mut)}.empty svg{max-width:220px;margin:0 auto 16px}
+.empty{text-align:center;padding:50px 20px;color:var(--mut)}.empty img{width:260px;margin:0 auto 16px}
 .card{margin-top:16px}
 /* 眾神 */
 .gods{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gods button{background:var(--card);border-radius:14px;overflow:hidden;padding-bottom:12px;display:flex;flex-direction:column}.gods button:active{opacity:.6}
@@ -107,16 +108,22 @@ nav.tabs a{flex:1;max-width:140px;min-height:52px;color:#c3d1e8;text-decoration:
 nav.tabs svg{display:block;margin:0 auto 2px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 nav.tabs [aria-current]{color:var(--och);font-weight:600}nav.tabs [aria-current] svg{stroke-width:2.1;fill:#edb84a38}nav.tabs a:active{opacity:.55}
 /* 示意圖與路線 */
-.dg{background:var(--soft);margin-top:16px}.dg svg{display:block;width:100%;max-width:440px;margin:auto}
+.mapc{margin-top:16px}.mw{cursor:zoom-in;background:#ece0c4}.mw .mp{height:auto;max-height:min(66vh,580px)}.mw:has(.water:first-child),.mz:has(.water:first-child){background:#8ec3c6}.mw .mp{background:none}
+.mapd{height:calc(100dvh - env(safe-area-inset-top) - 14px);max-height:none}.mapd .sb{padding:0;flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}.mz{position:relative;flex:1;min-height:0;background:#ece0c4;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}.mz>.mp{position:absolute;inset:0;width:100%;height:100%;background:none}.mz>.mp .fur{display:none}.mz>.mp .pin .s{transform:scale(var(--k,1))}.mz>.mp .lb{transform:scale(var(--t,1))}
+.mr{position:absolute;left:12px;top:10px;pointer-events:none}.mr svg{width:44px;background:none}.mr i{display:block;font:600 .74rem/1.2 sans-serif;color:#33230f;border:solid #33230f;border-width:0 2px 2px;padding-bottom:3px;margin-top:4px;text-align:center;white-space:nowrap}
+.zb{position:absolute;right:12px;top:12px;display:grid;gap:8px}.zb button{width:46px;height:46px;border-radius:12px;background:#fffc;color:#12305c;display:grid;place-items:center;box-shadow:0 1px 5px #0003}.zb svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.mi{height:38%;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px calc(18px + env(safe-area-inset-bottom));background:var(--bg);border-top:3px solid var(--och)}.ch{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.ch button{flex:0 0 44px;height:44px;border-radius:50%;text-align:center;font-weight:700;background:var(--fill)}.ch [aria-pressed=true]{background:var(--och);color:#12203c}.mt{display:flex;gap:12px;align-items:center;margin-top:12px}.mt .w{color:var(--acc);font-weight:600}.sb .mi .d{margin-top:10px;line-height:1.65}.mi .gf{padding:0 0 10px;margin:0}
+.dg{--soft:#ece0c4;--card:#faf3e0;--ink:#33230f;--mut:#7d5c36;--stone:#d6bd8c;--fai:#b8321c;background:var(--soft);margin-top:16px}.dg svg{display:block;width:100%;max-width:440px;margin:auto}
 .dg .rm,.dg .st0{fill:var(--card);stroke:var(--mut);stroke-width:1.2}.dg .st0{fill:var(--stone)}.dg .enc{fill:none;stroke:var(--mut);stroke-width:2.5}.dg .wl{fill:var(--mut)}.dg .col{fill:var(--mut)}.dg .st{fill:var(--fai);padding:0}.dg .br{fill:none;stroke:var(--fai);stroke-dasharray:3 2}.dg .gh{fill:none;stroke:var(--mut);stroke-dasharray:3 2}
 .dg .mq{fill:var(--stone);stroke:var(--fai);stroke-width:1.5}.dg .wn{stroke:var(--mut);stroke-width:1.2}.dg .ax{stroke:var(--fai);stroke-dasharray:5 4;stroke-width:1.5}.dg .water{fill:var(--fai);opacity:.3}
 .dg .ground{fill:var(--stone)}.dg .mass{fill:var(--card);stroke:var(--mut);stroke-width:1.5}.dg .ps{fill:none;stroke:var(--fai);stroke-width:2.4}.dg .void{fill:var(--fai)}
 .dg .lb{font-size:10.5px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px}.dg .pin circle{fill:#edb84a;stroke:#12203c}.dg .pin text{font:700 12.5px sans-serif;text-anchor:middle;fill:#12203c}
-.p>.grp:has(.route){margin-top:16px}.route{width:100%;display:block;background:var(--soft)}.route .land{fill:var(--card);stroke:var(--line)}.route .nile,.route .lake{fill:none;stroke:var(--fai);stroke-width:3;stroke-linejoin:round}.route .lake{stroke-width:7}
-.route .road{fill:none;stroke:var(--mut);stroke-width:1.6}.route .fly{fill:none;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:4 4}.route .sea{font-size:12px;fill:var(--fai);text-anchor:middle}
+.p>.grp:has(.route){margin-top:16px}.route{--card:#ece0c4;--ink:#33230f;--mut:#8a5a34;width:100%;display:block;background:#8ec3c6}.route .land{fill:#ece0c4;stroke:#b99a68;stroke-width:.7}.route .nile{fill:none;stroke:#3d9aa6;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}.route .lk{fill:#3d9aa6}
+.route .road{fill:none;stroke:var(--mut);stroke-width:1.6}.route .fly{fill:none;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:4 4}.route .sea{font-size:12px;fill:#12556b;text-anchor:middle}
 .city{cursor:pointer}.city circle{fill:var(--och);stroke:#12203c;stroke-width:1.5}.city text{font-size:12.5px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px}.city.on circle{fill:var(--red)}
 .key{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:.82rem;color:var(--mut);padding:8px 14px}.key span{white-space:nowrap}.key i{display:inline-block;width:26px;border-top:2px solid var(--mut);vertical-align:middle;margin-right:6px}.key .d{border-top-style:dashed}.key .n{border-top:4px solid var(--fai)}
 @keyframes push{from{transform:translateX(34%);opacity:0}}@keyframes back{from{transform:translateX(-18%);opacity:.2}}@keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 .push{animation:push .34s var(--ease)}.back{animation:back .3s var(--ease)}
 @media(prefers-reduced-motion:reduce){*,*:before,*::backdrop{animation:none!important;transition:none!important}}
 .city:focus{outline:0}.city:focus-visible circle{stroke-width:4;r:7px}
+@media(prefers-color-scheme:dark){.mw,.mz,.dg,.route{filter:brightness(.88)}}
