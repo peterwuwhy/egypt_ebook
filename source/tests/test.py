@@ -23,31 +23,47 @@ for s in S:assert s+':h' in IM,s
 assert set(D['more'])==set(S)
 for g in D['trip']['gods']:assert 'g:'+g[0] in IM
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=1.5,has_touch=True,is_mobile=True);g=c.new_page();err=[];g.on('pageerror',lambda e:err.append(str(e)))
-    g.goto(B);g.wait_for_selector('.st-ok',state='attached',timeout=60000)
-    assert '第 1 天' in g.inner_text('.daynum')
-    routes=['#/day/%d'%i for i in range(1,16)]+['#/site/'+i for i in S]+['#/sites','#/map','#/gods','#/gods/kings','#/gods/walls','#/tools','#/credits']+['#/gods/'+c[0] for c in D['chapters']]
-    for r in routes:
-        g.evaluate('h=>location.hash=h',r);g.wait_for_timeout(40);o=g.evaluate('document.documentElement.scrollWidth');assert o<=390,(r,o)
-        assert 'undefined' not in g.inner_text('main'),r
-    g.evaluate("location.hash='#/day/8'");g.wait_for_timeout(80);g.fill('[data-f="d8.wake"]','05:30');g.fill('[data-f="d8.note"]','房號 101 <b>&')
-    g.evaluate("location.hash='#/site/giza'");g.wait_for_timeout(80);g.check('[data-chk="giza:1"]');g.click('[data-seen]')
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=1.5,has_touch=True,is_mobile=True);g=c.new_page();err=[];W=lambda g,ms=130:g.wait_for_timeout(ms)
+    g.on('pageerror',lambda e:err.append(str(e)));go=lambda h:(g.evaluate('h=>location.hash=h',h),W(g))
+    g.goto(B);g.wait_for_selector('.st-ok',state='attached',timeout=60000);assert '第 1 天' in g.inner_text('.dn')
+    R=['#/day/%d'%i for i in range(1,16)]+['#/site/'+i for i in S]+['#/sites','#/map','#/gods','#/gods/kings','#/gods/walls','#/tools','#/credits']+['#/gods/'+x[0] for x in D['chapters']]+['#/tools/'+x for x in ['sos','flights','pack','info','offline','backup','credits']]
+    TAP="[...document.querySelectorAll('a,button,input,textarea')].filter(e=>e.offsetParent&&!e.closest('.gf,.cr,p,svg')&&e.type!='checkbox').map(e=>[e.className+'|'+e.textContent.slice(0,14),e.getBoundingClientRect()]).filter(([,r])=>r.height&&(r.height<33||r.width<43)).map(x=>x[0])"
+    g.emulate_media(reduced_motion='reduce')
+    for w in (320,390):
+        g.set_viewport_size({'width':w,'height':780})
+        for r in R:
+            go(r)
+            for i in range(g.locator('#sb').count() and 3 or 1):
+                if i:g.click(f'[data-seg="{i}"]')
+                assert g.evaluate('document.documentElement.scrollWidth')<=w,(w,r,i);assert 'undefined' not in g.inner_text('main'),(r,i)
+                assert not g.evaluate(TAP),(r,g.evaluate(TAP))
+            if g.locator('#sb').count():g.click('[data-seg="0"]')
+    g.set_viewport_size({'width':390,'height':844})
+    g.emulate_media(reduced_motion='no-preference')
+    # iOS 導覽流程：清單 → 景點 → 返回要回到原位；分頁各自記住位置
+    g.goto(B);g.reload();W(g,300);g.click('nav.tabs [data-t=day]');g.click('[data-day="12"]');W(g);g.evaluate('scrollTo(0,420)');W(g)
+    g.click('a[href="#/site/dendera"]');W(g,500);assert g.evaluate('scrollY')==0 and g.get_attribute('nav.tabs [data-t=day]','aria-current') and '第 12 天' in g.inner_text('.nb .l')
+    g.click('nav.tabs [data-t=gods]');W(g);assert g.inner_text('h1')=='圖鑑';g.click('a[href="#/gods/kings"]');W(g,400)
+    g.click('nav.tabs [data-t=day]');W(g);assert g.inner_text('h1')=='丹德拉神殿'
+    g.click('[data-back]');W(g,400);assert '第 12 天' in g.inner_text('.dn') and abs(g.evaluate('scrollY')-420)<3,g.evaluate('scrollY')
+    g.click('nav.tabs [data-t=gods]');W(g);assert g.inner_text('h1')=='重要法老';g.click('nav.tabs [data-t=gods]');W(g);assert g.inner_text('h1')=='圖鑑'
+    g.click('[data-god=horus]');W(g,450);assert '雙冠' in g.inner_text('dialog');g.keyboard.press('Escape');W(g,300);assert g.locator('dialog').count()==0 and g.evaluate("document.activeElement.dataset.god")=='horus'
+    g.click('[data-god=sobek]');W(g,450);g.click('dialog a.btn');W(g,400);assert g.inner_text('h1')=='孔翁波雙神殿' and g.locator('dialog').count()==0;g.go_back();W(g,300);assert g.inner_text('h1')=='圖鑑'
+    go('#/site/giza');g.click('[data-seg="1"]');W(g);g.click('[data-seg="2"]');W(g);assert '幽閉恐懼' in g.inner_text('#sb');g.click('[data-seg="0"]')
+    go('#/day/8');g.fill('[data-f="d8.wake"]','05:30');g.fill('[data-f="d8.note"]','房號 101 <b>&')
+    go('#/site/giza');g.check('[data-chk="giza:1"]');g.click('[data-seen]');g.click('.nb [data-fav]');assert g.inner_text('.toast')=='已收藏'
     c.set_offline(True);srv.shutdown();srv.server_close();g.close();g=c.new_page();g.on('pageerror',lambda e:err.append(str(e)))
     g.goto(B+'#/day/8');assert g.input_value('[data-f="d8.wake"]')=='05:30' and g.input_value('[data-f="d8.note"]')=='房號 101 <b>&'
-    g.goto(B+'index.html#/site/giza');g.wait_for_timeout(100);assert g.is_checked('[data-chk="giza:1"]')
-    g.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager')");g.wait_for_timeout(1500);assert g.evaluate("[...document.images].every(i=>i.naturalWidth>0)"),'offline img'
-    g.click('.hero [data-img]');assert g.locator('dialog.lb').count()==1 and 'Commons' in g.inner_text('dialog.lb');g.click('[data-close]');g.wait_for_timeout(150);assert g.locator('dialog.lb').count()==0
-    g.evaluate("location.hash='#/sites'");g.wait_for_timeout(80);g.fill('#q','索貝克');assert g.locator('#hits li').count()>=1;g.fill('#q','zzz');assert '找不到' in g.inner_text('#hits');g.fill('#q','')
-    g.evaluate("location.hash='#/map'");g.wait_for_timeout(80);g.click('[data-city="3"] circle');assert '卡納克' in g.inner_text('#city')
-    g.evaluate("location.hash='#/tools'");g.wait_for_timeout(80);g.click('[data-export]');assert '房號 101' in g.input_value('#ex textarea')
-    if len(sys.argv)>1:
-        for n,h in [('day','#/day/8'),('site','#/site/giza'),('map','#/map'),('gods','#/gods'),('kings','#/gods/kings'),('hist','#/gods/history'),('sites','#/sites'),('tools','#/tools')]:
-            g.evaluate('h=>location.hash=h',h);g.wait_for_timeout(500);g.screenshot(path=f'/tmp/s_{n}.png')
-        g.set_viewport_size({'width':440,'height':900})
-        g.set_content('<style>'+re.search(r'<style>(.*?)</style>',allsrc,re.S)[1]+'body{padding:0}main{max-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:start}</style><main>'+''.join(f'<figure class="dg" style="margin:0">{v}</figure>' for v in D['diagrams'].values())+'</main>');g.set_viewport_size({'width':1560,'height':1250});g.screenshot(path='/tmp/s_plans.png')
+    go('#/site/giza');assert g.is_checked('[data-chk="giza:1"]') and g.get_attribute('.nb [data-fav]','aria-pressed')=='true'
+    g.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager')");W(g,1500);assert g.evaluate("[...document.images].every(i=>i.naturalWidth>0)"),'offline img'
+    g.click('.hero [data-img]');W(g,400);assert 'Commons' in g.inner_text('dialog.photo');g.click('dialog [data-close]');W(g,350);assert g.locator('dialog').count()==0
+    go('#/sites');g.fill('#q','索貝克');assert g.locator('#hits li').count()>=1;g.fill('#q','zzz');assert '找不到' in g.inner_text('#hits');g.fill('#q','');g.click('[data-seg="1"]');assert g.locator('#hits li').count()==1;g.click('[data-seg="0"]')
+    go('#/map');g.click('[data-city="3"] circle');assert '卡納克' in g.inner_text('#city')
+    go('#/tools/pack');g.check('[data-pack="0:0"]');assert '1／' in g.inner_text('#pk')
+    go('#/tools/backup');g.click('[data-export]');assert '房號 101' in g.input_value('#ex textarea')
     # 日期與無法儲存
     for iso,exp in [('2026-12-30T10:00:00','第 8 天'),('2027-02-01T10:00:00','第 15 天')]:
-        x=b.new_context();h=x.new_page();h.clock.install(time=iso);h.route('**/*',lambda r:r.fulfill(body=allsrc,content_type='text/html'));h.goto('http://x.test/');assert exp in h.inner_text('.daynum'),iso
+        x=b.new_context();h=x.new_page();h.clock.install(time=iso);h.route('**/*',lambda r:r.fulfill(body=allsrc,content_type='text/html'));h.goto('http://x.test/');assert exp in h.inner_text('.dn'),iso
     x=b.new_context();h=x.new_page();h.on('pageerror',lambda e:err.append(str(e)));h.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new Error('no')}})");h.route('**/*',lambda r:r.fulfill(body=allsrc,content_type='text/html'));h.goto('http://x.test/');assert '不允許儲存' in h.inner_text('main')
     assert not err,err
 print('ALL PASS')

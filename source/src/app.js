@@ -19,7 +19,7 @@ const md=d=>{const[,m,x]=d.split('-');return`${+m}/${+x}`};
 /* 離線狀態：程式與文字由 sw 存，照片在這裡逐張存，可中斷續傳 */
 const IC='egimg-v1',files=G.files;let off='wait',done=0;
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-const offText=()=>off=='ok'?`<span class="st-ok">文字和 ${files.length} 張圖片都已存到這支手機，沒有網路也能開。</span>`:off=='wait'?`正在存到手機，請保持連線並停在這個畫面。${done?`圖片 ${done}／${files.length}`:''}`:`<span class="st-no">還沒存好${done?`（圖片 ${done}／${files.length}）`:''}。請連上網路後重新打開，會從中斷的地方繼續。</span>`;
+const offText=()=>off=='ok'?`<span class="st-ok">文字和 ${files.length} 張圖片都已存好，沒有網路也能開。</span>`:off=='wait'?`正在存到手機，請保持連線並停在這個畫面。<progress max="${files.length}" value="${done}">${done}</progress>`:`<span class="st-no">還沒存好${done?`（圖片 ${done}／${files.length}）`:''}。請連上網路後重新打開，會從中斷的地方繼續。</span>`;
 function setOff(v){off=v;document.querySelectorAll('[data-off]').forEach(e=>e.innerHTML=offText());const b=$('[data-setup]');if(b)b.hidden=off=='ok'&&standalone()}
 let busy=false;
 async function checkOff(){if(busy)return;busy=true;try{const c=await caches.open('egypt-'+G.version),core=await c.match('./index.html'),m=await caches.open(IC);
@@ -35,97 +35,136 @@ addEventListener('online',()=>off!='ok'&&checkOff());navigator.storage?.persist?
 const pic=(k,alt,cls='')=>{const i=IM[k];return i?`<figure class="ph ${cls}"><button data-img="${k}" aria-label="放大圖片：${esc(i.cap||alt)}"><img src="img/${i.f}" width="${i.w}" height="${i.h}" alt="${esc(i.cap||alt)}" loading="lazy" decoding="async"></button>${i.cap?`<figcaption>${i.cap}</figcaption>`:''}</figure>`:''};
 const thumb=(k,cls='th')=>IM[k]?`<img class="${cls}" src="img/t${IM[k].f}" width="88" height="88" alt="" loading="lazy" decoding="async">`:'';
 const cred=i=>`${esc(i.by)}，${i.lurl?`<a href="${i.lurl}" target="_blank" rel="noopener">${i.lic}</a>`:i.lic}，<a href="${i.page}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
-let lastImg=null;
-function openImg(k,b){const i=IM[k],d=document.createElement('dialog');lastImg=b;d.className='lb';d.innerHTML=`<button class="x" data-close>關閉</button><div class="z"><img src="img/${i.f}" alt="${esc(i.cap)}"></div><p>${i.cap?i.cap+'<br>':''}<small>攝影／提供：${cred(i)}</small></p>`;document.body.append(d);d.addEventListener('close',()=>{d.remove();lastImg?.focus()});d.querySelector('.z').onclick=e=>e.currentTarget.classList.toggle('big');d.showModal()}
 /* 元件 */
-const starI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>';
-const star=id=>`<button class="star" data-fav="${id}" aria-pressed="${!!st.fav[id]}" aria-label="收藏${S[id].name}">${starI}</button>`;
-const row=s=>`<li><a class="go ${st.seen[s.id]?'seen':''}" href="#/site/${s.id}">${thumb(s.id+':h')}<span class="tx"><b>${s.name}</b><span>${s.line}</span></span></a>${star(s.id)}</li>`;
-const list=a=>`<ul class="list">${a.map(row).join('')}</ul>`;
-const bl=a=>`<ul class="b">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-const fld=(k,l,t='text')=>`<label>${l}<input type="${t}" data-f="${k}" value="${esc(st.f[k])}" autocomplete="off"></label>`;
-const noSave=()=>saveOK?'':'<p class="st-no">目前的瀏覽模式不允許儲存，填寫的內容關掉就會消失。請改從主畫面圖示開啟。</p>';
-/* 頁面 */
-function vDay(n){const d=days[n-1]||days[0],t=todayStr();
-return{tab:'day',title:`第 ${d.d} 天`,html:`<header class="sky"><div class="daynum">第 ${d.d} 天　${md(d.date)}（${wd(d.date)}）${d.date==t?'　今天':''}</div><h1>${d.title}</h1><div class="en">${d.en}</div></header>
-<div class="rod" role="group" aria-label="選擇日期">${days.map(x=>`<button data-day="${x.d}" class="${x.date==t?'today':''}" ${x.d==d.d?'aria-current="true"':''} aria-label="第 ${x.d} 天，${md(x.date)}">${x.d}<small>${md(x.date)}</small></button>`).join('')}</div>
-<div class="p"><div class="note" data-setup ${off=='ok'&&standalone()?'hidden':''}><span data-off>${offText()}</span>${standalone()?'':' 還沒加到主畫面？看<a href="#/tools">工具裡的安裝步驟</a>。'}</div>
-<p class="note">${d.note}</p>
-<div class="fields">${fld(`d${d.d}.wake`,'晨喚','time')}${fld(`d${d.d}.bf`,'早餐','time')}${fld(`d${d.d}.meet`,'集合','time')}</div>${noSave()}
-${d.sites.length?`<h2>今天的景點</h2>${list(d.sites.map(i=>S[i]))}`:''}
-${d.d==8?pic('act:felucca','風帆船'):''}${d.acts.length?`<h2>體驗與安全</h2>${bl(d.acts)}`:''}
-<h2>交通</h2>${bl(d.move)}
-<h2>餐食與住宿</h2><dl><dt>早餐</dt><dd>${d.meals[0]}</dd><dt>午餐</dt><dd>${d.meals[1]}</dd><dt>晚餐</dt><dd>${d.meals[2]}</dd><dt>住宿</dt><dd>${d.hotel}</dd></dl>
-<h2>我的筆記</h2><textarea data-f="d${d.d}.note" aria-label="第 ${d.d} 天的筆記" placeholder="房號、導遊說的故事、想記住的事">${esc(st.f[`d${d.d}.note`])}</textarea>
-<div class="pager">${d.d>1?`<a class="btn alt" href="#/day/${d.d-1}">第 ${d.d-1} 天</a>`:'<span></span>'}${d.d<15?`<a class="btn" href="#/day/${d.d+1}">第 ${d.d+1} 天</a>`:''}</div></div>`}}
-const areas=['全部','收藏','還沒看','開羅周邊','沙漠','亞斯文一帶','路克索一帶','紅海'];
-const areaOf={開羅:3,吉薩:3,沙卡拉:3,達舒爾:3,西部沙漠:4,亞斯文:5,阿布辛貝:5,孔翁波:5,艾德芙:5,伊斯納:6,路克索:6,路克索西岸:6,基納:6,虎加達:7};
+const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I={star:'<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/>',chev:'<path d="M9 5l7 7-7 7"/>',back:'<path d="M15 4l-8 8 8 8"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',phone:'<path d="M5 3h4l2 5-2.5 2a13 13 0 005.500 5.500L16 13l5 2v4q0 2-2 2A16 16 0 013 5q0-2 2-2z"/>',plane:'<path d="M12 2q2 1 2 4v4l8 5v2l-8-2.500V19l2.500 2v1L12 21l-4.500 1v-1l2.500-2v-4.500L2 17v-2l8-5V6q0-3 2-4z"/>',bag:'<path d="M4 8h16l-1 13H5zM8 8V6a4 4 0 018 0v2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/>',cloud:'<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16"/>',share:'<path d="M12 15V3M8 7l4-4 4 4M6 11H4v10h16V11h-2"/>',photo:'<path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/>',find:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/>'};
+const chev=`<span class="cv">${ic(I.chev)}</span>`;
+const star=id=>`<button class="ib star" data-fav="${id}" aria-pressed="${!!st.fav[id]}" aria-label="收藏${S[id].name}">${ic(I.star)}</button>`;
+const prog=s=>{const n=s.see.filter((_,i)=>st.chk[s.id+':'+i]).length;return st.seen[s.id]?'已看過':n?`看了 ${n}／${s.see.length}`:''};
+const row=s=>`<li><a class="cell" href="#/site/${s.id}">${thumb(s.id+':h')}<span class="tx"><b>${s.name}</b><span>${s.line}</span>${prog(s)?`<em>${prog(s)}</em>`:''}</span>${chev}</a></li>`;
+const list=a=>`<ul class="grp">${a.map(row).join('')}</ul>`;
+const grp=(h,b,f='')=>`<section>${h?`<h2 class="gh">${h}</h2>`:''}<div class="grp">${b}</div>${f?`<p class="gf">${f}</p>`:''}</section>`;
+const kv=(k,v)=>`<div class="cell kv"><span class="k">${k}</span><span class="v">${v}</span></div>`;
+const txt=a=>a.map(x=>`<div class="cell">${x}</div>`).join('');
+const link=(h,i,t,sub='',c='')=>`<a class="cell ${c}" href="${h}"><span class="li">${ic(I[i])}</span><span class="tx"><b class="pl">${t}</b>${sub?`<span>${sub}</span>`:''}</span>${chev}</a>`;
+const tm=(k,l)=>`<label class="cell kv"><span class="k">${l}</span><input type="time" data-f="${k}" value="${esc(st.f[k])}"></label>`;
+const fld=(k,l,ph)=>`<label class="cell col"><span class="k">${l}</span><input type="text" data-f="${k}" value="${esc(st.f[k])}" placeholder="${ph}" autocomplete="off"></label>`;
+const memo=(k,l,ph='')=>`<textarea class="grp memo" data-f="${k}" aria-label="${l}" placeholder="${ph}">${esc(st.f[k])}</textarea>`;
+const noSave=()=>saveOK?'':'<p class="gf st-no">目前的瀏覽模式不允許儲存，填寫的內容關掉就會消失。請改從主畫面圖示開啟。</p>';
+const seg=(name,cur,a)=>`<div class="seg" role="tablist" aria-label="${name}" style="--n:${a.length};--i:${cur}">${a.map((x,i)=>`<button role="tab" data-seg="${i}" aria-selected="${i==cur}">${x}</button>`).join('')}</div>`;
+const head=(t,sub='',top='')=>`<header class="lg">${top}<h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</header>`;
+let tt;const toast=t=>{let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1600)};
+/* 底部面板：可下拉、點外面或按完成關閉 */
+function sheet(title,html,opener,cls=''){const d=document.createElement('dialog');d.className='sheet '+cls;d.setAttribute('aria-label',title);d.innerHTML=`<div class="sh"><i></i><b>${title}</b><button data-close>完成</button></div><div class="sb">${html}</div>`;document.body.append(d);
+d.addEventListener('close',()=>{d.remove();if(opener?.isConnected)opener.focus({preventScroll:true})});d.addEventListener('click',e=>{if(e.target==d)shut(d)});d.addEventListener('cancel',e=>{e.preventDefault();shut(d)});
+let y0=null,dy=0;const sb=d.querySelector('.sb');d.addEventListener('touchstart',e=>{if(e.touches.length>1)return y0=null;y0=(e.target.closest('.sh')||sb.scrollTop<=0)?e.touches[0].clientY:null;dy=0},{passive:true});
+d.addEventListener('touchmove',e=>{if(y0==null)return;if(e.touches.length>1||(visualViewport?.scale||1)>1.05){y0=null;d.style.transform='';return}dy=Math.max(0,e.touches[0].clientY-y0);if(dy>8){d.style.transition='none';d.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()}},{passive:false});
+d.addEventListener('touchend',()=>{if(y0==null)return;d.style.transition='';if(dy>110)shut(d);else d.style.transform='';y0=null});d.showModal()}
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const shut=d=>{if(!d||d.dataset.out)return;d.dataset.out=1;d.style.transform='';d.classList.add('out');setTimeout(()=>d.close(),calm.matches?0:210)};
+const openImg=(k,b)=>{const i=IM[k];sheet(i.cap||'照片',`<div class="z"><img src="img/${i.f}" alt="${esc(i.cap)}"></div><p class="gf">雙指可以放大。攝影／提供：${cred(i)}</p>`,b,'photo')};
+const godHTML=g=>`${pic('g:'+g[0],g[1])}<p class="m">怎麼認：${g[3]}</p><p>${g[4]}</p>${pic('g:'+g[0]+'2',g[1])}<a class="btn" href="#/site/${g[5]}">到${S[g[5]].name}找找看</a>`;
+const openGod=(i,b)=>{const g=gods.find(x=>x[0]==i);sheet(`${g[1]} ${g[2]}`,godHTML(g),b)};
+const openKing=(i,b)=>{const[y,n,x,s]=kings[i];sheet(n,`${pic('k:'+i,n)}<p class="m">西元前 ${y}</p><p>${x}。</p><a class="btn" href="#/site/${s}">到${S[s].name}看</a>`,b)};
+/* 今天：太陽神的一天 */
+const phase=()=>{const h=new Date().getHours();return h>=5&&h<9?['dawn','清晨，聖甲蟲凱布利推著太陽升起']:h>=9&&h<16?['noon','白天，展翅的太陽巡行天空']:h>=16&&h<19?['dusk','黃昏，太陽船駛向西方地平線']:['night','夜裡，太陽船正穿過冥界杜阿特']};
+const patron=[,['khonsu','月神，名字的意思是「旅行者」，陪你飛過夜空。'],['thoth','掌管文字與知識。今天走進開羅兩千年的層層歷史。'],['amun','圖坦卡門名字裡的「阿門」就是祂。'],['seth','沙漠與風暴之神。進入祂的領地，請多穿一件。'],['maat','代表秩序與平衡，滑沙時特別需要。'],['osiris','冥界之王。每位葬進金字塔的國王，都希望成為祂。'],['isis','今天會登上祂的島。'],['ra','每年兩次，陽光會照進阿布辛貝的最深處。'],['sobek','今晚走進鱷魚神的神殿。'],['horus','今天會見到祂保存最完整的家。'],['anubis','西岸是死者之地，由祂看守。'],['hathor','丹德拉的每根柱子上，都是祂的臉。'],['sekhmet','烈日的化身。去海邊，記得防曬。'],['ptah','工匠之神，孟斐斯的主人，沙卡拉就在祂的城旁。'],['khonsu','回家的路上，旅行者之神再次同行。']];
+function vDay(n){const d=days[n-1]||days[0],t=todayStr(),[ph,pt]=phase(),g=gods.find(x=>x[0]==patron[d.d][0]);
+return{root:1,title:`第 ${d.d} 天`,html:`<header class="sky">${G.myth.scenes[ph]}<div class="st"><p class="dn">第 ${d.d} 天，${md(d.date)} 週${wd(d.date)}${d.date==t?'<span class="now">今天</span>':''}</p><h1>${d.title}</h1><p class="ph1">${pt}</p></div></header>
+<div class="dw"><div class="days" role="group" aria-label="選擇日期">${days.map(x=>`<button data-day="${x.d}" class="${x.date==t?'today':''}" ${x.d==d.d?'aria-current="true"':''} aria-label="第 ${x.d} 天，${md(x.date)}">${x.d==d.d?G.myth.barque:''}<b>${x.d}</b><small>${md(x.date)}</small></button>`).join('')}</div></div>
+<div class="p"><div data-setup ${off=='ok'&&standalone()?'hidden':''}><a class="grp offl" href="#/tools/offline"><span data-off>${offText()}</span>${chev}</a></div>
+<p class="lead">${d.note}</p>
+${grp('時間',tm(`d${d.d}.wake`,'晨喚')+tm(`d${d.d}.bf`,'早餐')+tm(`d${d.d}.meet`,'集合'),'領隊宣布後點右邊填入。')}${noSave()}
+${d.sites.length?`<section><h2 class="gh">今天的景點</h2>${list(d.sites.map(i=>S[i]))}</section>`:''}
+<section><h2 class="gh">今天認識的神</h2><button class="grp cell pat" data-god="${g[0]}">${thumb('g:'+g[0])}<span class="tx"><b>${g[1]}</b><span>${patron[d.d][1]}</span></span>${chev}</button></section>
+${d.acts.length?`<section><h2 class="gh">體驗與安全</h2>${d.d==8?pic('act:felucca','風帆船'):''}<div class="grp">${txt(d.acts)}</div></section>`:''}
+${grp('交通',txt(d.move))}${grp('餐食與住宿',kv('早餐',d.meals[0])+kv('午餐',d.meals[1])+kv('晚餐',d.meals[2])+kv('住宿',d.hotel))}
+<section><h2 class="gh">我的筆記</h2>${memo(`d${d.d}.note`,`第 ${d.d} 天的筆記`,'房號、導遊說的故事、想記住的事')}</section></div>`}}
+/* 景點 */
+const areas=['開羅周邊','西部沙漠','亞斯文一帶','路克索一帶','紅海'];
+const areaOf={開羅:0,吉薩:0,沙卡拉:0,達舒爾:0,西部沙漠:1,亞斯文:2,阿布辛貝:2,孔翁波:2,艾德芙:2,伊斯納:3,路克索:3,路克索西岸:3,基納:3,虎加達:4};
 let q='',ar=0;
-function hits(){const k=q.trim().toLowerCase();return sites.filter(s=>(ar==0||ar==1&&st.fav[s.id]||ar==2&&!st.seen[s.id]||areaOf[s.city]==ar)&&(!k||JSON.stringify([s.name,s.en,s.city,s.line,s.see,s.story,s.myth,MORE[s.id]]).toLowerCase().includes(k)))}
-const hitHTML=()=>{const h=hits();return h.length?list(h):`<p>${ar==1&&!q?'還沒有收藏。點景點右邊的星星就會出現在這裡。':'找不到符合的景點。換個關鍵字，或選「全部」。'}</p>`};
-const vSites=()=>({tab:'sites',title:'景點',html:`<div class="search"><h1>景點</h1><input type="search" id="q" value="${esc(q)}" placeholder="搜尋景點、法老、神祇" aria-label="搜尋景點、法老、神祇"></div><div class="chips" role="group" aria-label="篩選">${areas.map((a,i)=>`<button data-ar="${i}" aria-pressed="${i==ar}">${a}</button>`).join('')}</div><div class="p" id="hits">${hitHTML()}</div>`});
-function vSite(id){const s=S[id];if(!s)return vSites();
-return{tab:'sites',title:s.name,html:`<header class="sky"><div><a class="back" href="#/day/${s.days[0]}">回第 ${s.days[0]} 天</a></div><h1>${s.name}</h1><div class="en">${s.en}，${s.city}</div></header>
-${pic(id+':h',s.name,'hero')}<div class="p"><p class="note" style="font-size:1.12rem">${s.line}</p>
-<dl class="facts">${MORE[id].facts.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
-<div><button class="btn alt" data-seen="${id}" aria-pressed="${!!st.seen[id]}">${st.seen[id]?'已看過，取消標記':'標記為已看'}</button><button class="btn alt" data-fav="${id}" data-word aria-pressed="${!!st.fav[id]}">${st.fav[id]?'取消收藏':'收藏'}</button></div>
-<h2>到現場看什麼</h2>${s.plan?`<figure class="dg">${diagrams[s.plan]}</figure><figcaption style="font-size:.88rem;color:var(--mut)">簡化示意圖，比例與細節僅供找位置。黃色數字對應下面的重點。</figcaption>`:''}
-<ul class="see">${s.see.map(([t,w,x,n],i)=>`<li><label><input type="checkbox" data-chk="${id}:${i}" ${st.chk[id+':'+i]?'checked':''}><span>${n?`<span class="num">${n}</span>`:''}<b>${t}</b><span class="w">${w}</span>${x}</span></label>${pic(id+':'+i,t)}${pic(id+':'+i+'b',t)}</li>`).join('')}</ul>
-<h2>歷史故事</h2>${s.story.map(p=>`<p>${p}</p>`).join('')}
-<h2>再多知道一點</h2>${MORE[id].more.map(([a,b])=>`<h3 class="sub">${a}</h3><p>${b}</p>`).join('')}
-${s.myth?`<div class="myth"><h3>傳說與爭議</h3><p>${s.myth}</p></div>`:''}
-${s.fix?`<div class="fix"><h3>和行程資料不同的地方</h3><p>${s.fix}</p></div>`:''}
-<div class="warn"><h2>現場提醒</h2>${bl(s.tips)}</div>
-<h2>我的筆記</h2><textarea data-f="s.${id}" aria-label="${s.name}的筆記">${esc(st.f['s.'+id])}</textarea>${noSave()}
-<div class="src">${s.src.length?`查證過的來源（${buildDate}，需連網開啟）：<br>${s.src.map(k=>`<a href="${sources[k][1]}" target="_blank" rel="noopener">${sources[k][0]}</a>`).join('<br>')}<br>其餘內容依埃及學常見說法整理，未逐條查證。`:'這一頁依常見說法整理，沒有逐條查證來源。'}</div></div>`}}
+const hits=()=>{const k=q.trim().toLowerCase();return sites.filter(s=>(ar==0||ar==1&&st.fav[s.id]||ar==2&&!st.seen[s.id])&&(!k||JSON.stringify([s.name,s.en,s.city,s.line,s.see,s.story,s.myth,MORE[s.id]]).toLowerCase().includes(k)))};
+const hitHTML=()=>{const h=hits();return h.length?areas.map((a,i)=>{const v=h.filter(s=>areaOf[s.city]==i);return v.length?`<section><h2 class="gh">${a}</h2>${list(v)}</section>`:''}).join(''):`<div class="empty">${G.myth.winged}<p>${q?'找不到符合的景點，換個關鍵字試試。':ar==1?'還沒有收藏。打開景點，點右上角的星星就會出現在這裡。':'31 個景點都看過了。'}</p></div>`};
+const vSites=()=>({root:1,title:'景點',html:`${head('景點','31 處神殿、陵墓與荒漠')}<div class="p"><div class="sf">${ic(I.find)}<input type="search" id="q" value="${esc(q)}" placeholder="景點、法老、神祇" aria-label="搜尋景點、法老、神祇" enterkeyhint="search"></div>${seg('篩選景點',ar,['全部','收藏','還沒看'])}<div id="hits">${hitHTML()}</div></div>`});
+const segs={};
+function siteBody(s){const id=s.id,i=segs[id]||0;
+if(i==0)return`${s.plan?`<figure class="dg grp">${diagrams[s.plan]}</figure><p class="gf">簡化示意圖，僅供找位置。黃色數字對應下面的重點。</p>`:''}<ul class="see">${s.see.map(([t,w,x,n],i)=>`<li class="grp">${pic(id+':'+i,t)}<label class="cell"><span class="tx"><b>${n?`<span class="num">${n}</span>`:''}${t}</b><span class="w">${w}</span><span class="d">${x}</span></span><input type="checkbox" data-chk="${id}:${i}" aria-label="看到了：${t}" ${st.chk[id+':'+i]?'checked':''}></label>${pic(id+':'+i+'b',t)}</li>`).join('')}</ul>`;
+if(i==1)return`<article class="read">${s.story.map(p=>`<p>${p}</p>`).join('')}${MORE[id].more.map(([a,b])=>`<h2>${a}</h2><p>${b}</p>`).join('')}</article>${s.myth?grp('傳說與爭議',txt([s.myth])):''}${s.fix?grp('和行程資料不同的地方',txt([s.fix])):''}<p class="gf">${s.src.length?`查證過的來源（${buildDate}，需連網開啟）：<br>${s.src.map(k=>`<a href="${sources[k][1]}" target="_blank" rel="noopener">${sources[k][0]}</a>`).join('<br>')}<br>其餘內容依埃及學常見說法整理，未逐條查證。`:'這一頁依常見說法整理，沒有逐條查證來源。'}</p>`;
+return`${grp('現場提醒',txt(s.tips))}${grp('基本資料',MORE[id].facts.map(([a,b])=>kv(a,b)).join(''))}<section><h2 class="gh">我的筆記</h2>${memo('s.'+id,s.name+'的筆記','導遊說了什麼？')}</section>${noSave()}`}
+function vSite(id){const s=S[id];if(!s)return vSites();const dy=days.find(d=>d.sites.includes(id)&&d.d==(vSite.day||0))||days[s.days[0]-1],nx=S[dy.sites[dy.sites.indexOf(id)+1]];
+return{title:s.name,act:star(id),html:`${pic(id+':h',s.name,'hero')}${head(s.name,`${s.en}，${s.city}`)}<div class="p"><p class="lead">${s.line}</p>
+${seg('內容',segs[id]||0,['看什麼','故事','實用'])}<div id="sb">${siteBody(s)}</div>
+<button class="btn wide" data-seen="${id}" aria-pressed="${!!st.seen[id]}">${st.seen[id]?'已看過，取消標記':'標記為已看'}</button>
+${nx?`<section><h2 class="gh">第 ${dy.d} 天的下一站</h2>${list([nx])}</section>`:''}</div>`}}
+/* 路線 */
 let cy=-1;
-const cityHTML=()=>{if(cy<0)return'<p>點地圖上的城市，看那裡的景點。</p>';const c=cities[cy];return`<h2>${c[0]}</h2>${list(sites.filter(s=>c[3].includes(s.city)))}`};
-const vMap=()=>({tab:'map',title:'路線',html:`<div class="p" style="padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:12px"><h1>路線</h1></div>${routeMap}<div class="key"><span><i></i>車</span><span><i class="d"></i>飛機</span><span><i class="n"></i>尼羅河（河輪段：亞斯文到路克索）</span></div><div class="p" id="city">${cityHTML()}</div>`});
-const subs=[['gods','認神'],['kings','法老'],['walls','看牆面'],...CH.map(c=>[c[0],c[1]])];
-const sec={gods:()=>`<p>先看頭上戴什麼，再看是什麼動物的頭。後期神殿常混用頭飾，最準的還是旁邊的名字。點圖可以放大。</p>${gods.map(([i,n,e,m,x,s])=>`<article class="god">${pic('g:'+i,n)}<h2>${n} <span>${e}</span></h2><p class="m">${m}</p><p>${x}</p>${pic('g:'+i+'2',n)}<a href="#/site/${s}">在${S[s].name}找找看</a></article>`).join('')}`,
-kings:()=>`<p>年代都是西元前，各家推算可能差上數十年。</p>${kings.map(([y,n,x,s],i)=>`<article class="king">${IM['k:'+i]?`<button data-img="k:${i}" aria-label="放大圖片：${n}">${thumb('k:'+i,'kt')}</button>`:'<span></span>'}<div><h2>${n}</h2><p class="yr">${y}</p><p>${x}。<a href="#/site/${s}">${S[s].name}</a></p></div></article>`).join('')}`,
-walls:()=>quick.map(([a,b],i)=>`<article class="god">${pic('q:'+i,a)}<h2>${a}</h2><p>${b}</p></article>`).join('')+`<article class="god">${pic('q:5','國王打敵人')}<h2>國王舉棒打敵人</h2><p>表示國王維持秩序，從納爾邁到羅馬皇帝都這樣畫，不一定真的發生過那場戰爭。這張是艾德芙的塔門。</p></article>`};
-for(const c of CH)sec[c[0]]=()=>`<p class="note">${c[2]}</p>${c[3].map(([a,b])=>`<h2>${a}</h2><p>${b}</p>`).join('')}<p class="src">這一章依常見說法整理，沒有逐條查證來源。</p>`;
-const vGods=k=>{k=sec[k]?k:'gods';return{tab:'gods',title:subs.find(x=>x[0]==k)[1],html:`<div class="p" style="padding-top:calc(18px + env(safe-area-inset-top))"><h1>圖鑑</h1></div><nav class="chips stick" aria-label="圖鑑章節">${subs.map(([a,b])=>`<a href="#/gods/${a}" ${a==k?'aria-current="true"':''}>${b}</a>`).join('')}</nav><div class="p">${sec[k]()}</div>`}};
-const vCred=()=>{const u=[...new Map(Object.values(IM).map(i=>[i.f,i])).values()];return{tab:'tools',title:'圖片來源',html:`<div class="p" style="padding-top:calc(18px + env(safe-area-inset-top))"><h1>圖片來源</h1><p>照片都來自 Wikimedia Commons 的自由授權作品，已縮小尺寸並重新壓縮。連結需連網開啟。採 CC BY-SA 授權的圖片，縮小後的版本也依相同授權提供。</p><ul class="crl">${u.map(i=>`<li><img src="img/${i.f}" width="56" height="56" alt="" loading="lazy"><span>${cred(i)}</span></li>`).join('')}</ul></div>`}};
-const vTools=()=>({tab:'tools',title:'工具',html:`<div class="p" style="padding-top:calc(18px + env(safe-area-inset-top))"><h1>工具</h1>
-<h2>離線使用</h2><p data-off>${offText()}</p>${standalone()?'':`<ol><li>用 Safari 開這個網址。</li><li>點分享按鈕，選「加入主畫面」。</li><li>有網路時，從主畫面圖示打開一次，停在畫面上，等圖片全部存完、顯示「都已存到這支手機」（約 16 MB，建議用 Wi-Fi）。</li><li>開飛航模式並關掉 Wi-Fi，把它從背景滑掉，再從圖示打開確認。</li></ol>`}
-<h2>緊急聯絡</h2><div>${fld('c.leader','領隊姓名與電話')}${fld('c.tw','台灣聯絡人')}${fld('c.ins','保險公司與保單號碼')}</div>${noSave()}
-<p><b>${office.name}</b><br>電話 <a href="tel:${office.tel}">${office.telT}</a><br>急難 <a href="tel:${office.sos}">${office.sosT}</a>（急難重大事件才撥）<br>${office.hours}<br><a href="mailto:${office.mail}">${office.mail}</a><br>${office.addr}</p>
-<h2>航班</h2><div class="scroll"><table class="fl">${flights.map(f=>`<tr><td>${f[0]}</td><td><b>${f[1]}</b></td><td>${f[2]}<br>${f[3]}</td></tr>`).join('')}</table></div><p>都是當地時間，以航空公司公告為準。</p>
-<h2>打包清單</h2><p id="pk">${pkText()}</p>${packing.map(([h,a],i)=>`<details class="pack"><summary>${h}</summary><div>${a.map((x,j)=>`<label><input type="checkbox" data-pack="${i}:${j}" ${st.pack[i+':'+j]?'checked':''}>${x}</label>`).join('')}</div></details>`).join('')}
-<h2>實用資訊</h2>${info.map(([h,a])=>`<details><summary>${h}</summary><div>${bl(a)}</div></details>`).join('')}
-<h2>圖片來源</h2><p><a href="#/credits">查看每張照片的作者與授權</a></p>
-<h2>備份我的內容</h2><p>筆記和時間只存在這支手機。刪掉主畫面圖示，內容可能會一起消失，建議偶爾匯出。</p><button class="btn" data-export>匯出文字</button><div id="ex"></div></div>`});
-function pkText(){const a=packing.reduce((n,p)=>n+p[1].length,0);return`已準備 ${Object.keys(st.pack).length}／${a} 項`}
+const cityHTML=()=>cy<0?'<p class="gf">點地圖上的城市，看那裡的景點。</p>':`<section><h2 class="gh">${cities[cy][0]}</h2>${list(sites.filter(s=>cities[cy][3].includes(s.city)))}</section>`;
+const vMap=()=>({root:1,title:'路線',html:`${head('路線','沿著尼羅河，從三角洲到努比亞')}<div class="p"><div class="grp">${routeMap}</div><div class="key"><span><i></i>車</span><span><i class="d"></i>飛機</span><span><i class="n"></i>尼羅河（河輪段：亞斯文到路克索）</span></div><div id="city">${cityHTML()}</div></div>`});
+/* 圖鑑 */
+const vGods=k=>{const c=CH.find(x=>x[0]==k);
+if(k=='kings')return{title:'重要法老',html:`${head('重要法老','年代都是西元前，各家推算可能差上數十年')}<div class="p"><div class="grp">${kings.map(([y,n,x],i)=>`<button class="cell" data-king="${i}">${thumb('k:'+i)}<span class="tx"><b>${n}</b><span>${y}，${x}</span></span>${chev}</button>`).join('')}</div></div>`};
+if(k=='walls')return{title:'看懂牆面',html:`${head('看懂牆面','六個線索，讓浮雕開口說話')}<div class="p">${quick.map(([a,b],i)=>`<article class="grp card">${pic('q:'+i,a)}<div class="cell"><span class="tx"><b>${a}</b><span class="d">${b}</span></span></div></article>`).join('')}<article class="grp card">${pic('q:5','國王打敵人')}<div class="cell"><span class="tx"><b>國王舉棒打敵人</b><span class="d">表示國王維持秩序，從納爾邁到羅馬皇帝都這樣畫，不一定真的發生過那場戰爭。這張是艾德芙的塔門。</span></span></div></article></div>`};
+if(c)return{title:c[1],html:`${head(c[1],c[2])}<div class="p"><article class="read">${c[3].map(([a,b])=>`<h2>${a}</h2><p>${b}</p>`).join('')}</article><p class="gf">這一章依常見說法整理，沒有逐條查證來源。</p></div>`};
+return{root:1,title:'圖鑑',html:`${head('圖鑑','先看頭上戴什麼，再看是什麼動物的頭',`<div class="wg">${G.myth.winged}</div>`)}<div class="p"><section><h2 class="gh">眾神</h2><div class="gods">${gods.map(([i,n,e,m])=>`<button data-god="${i}">${thumb('g:'+i,'gt')}<b>${n}</b><span>${m}</span></button>`).join('')}</div><p class="gf">後期神殿常混用頭飾，最準的還是旁邊的名字。</p></section>
+${grp('人與牆面',`<a class="cell" href="#/gods/kings">${thumb('k:10')}<span class="tx"><b>重要法老</b><span>14 位統治者與他們的建築</span></span>${chev}</a><a class="cell" href="#/gods/walls">${thumb('k:9')}<span class="tx"><b>看懂牆面</b><span>王名圈、王冠、安卡</span></span>${chev}</a>`)}
+${grp('延伸閱讀',CH.map(c=>`<a class="cell" href="#/gods/${c[0]}"><span class="tx"><b>${c[1]}</b><span>${c[2]}</span></span>${chev}</a>`).join(''))}</div>`}};
+/* 工具 */
+const pkText=()=>`已準備 ${Object.keys(st.pack).length}／${packing.reduce((n,p)=>n+p[1].length,0)} 項`;
+const T={
+sos:()=>['緊急聯絡','走散時留在原地，先打給領隊',`${grp('我的聯絡人',fld('c.leader','領隊','姓名與電話')+fld('c.tw','台灣聯絡人','姓名與電話')+fld('c.ins','旅遊保險','公司與保單號碼'),'只存在這支手機。')}${noSave()}${grp(office.name,`<a class="cell red" href="tel:${office.sos}"><span class="li">${ic(I.phone)}</span><span class="tx"><b class="pl">${office.sosT}</b><span>急難專線，重大事件才撥</span></span></a><a class="cell" href="tel:${office.tel}"><span class="li">${ic(I.phone)}</span><span class="tx"><b class="pl">${office.telT}</b><span>${office.hours}</span></span></a><a class="cell" href="mailto:${office.mail}"><span class="tx"><b class="pl">${office.mail}</b></span></a>`,office.addr)}`],
+flights:()=>['航班','都是當地時間，以航空公司公告為準',flights.map(f=>{const a=f[2].split(' '),b=f[3].split(' ');return`<div class="grp bp"><p><b>${f[1]}</b><span>${f[0]}</span></p><div><span><small>${a[0]}</small><b>${a[1]}</b></span>${ic(I.plane)}<span><small>${b[0]}</small><b>${b[1]}</b></span></div></div>`}).join('')],
+pack:()=>['打包清單',`<span id="pk">${pkText()}</span>`,packing.map(([h,a],i)=>grp(h,a.map((x,j)=>`<label class="cell"><span class="tx">${x}</span><input type="checkbox" data-pack="${i}:${j}" ${st.pack[i+':'+j]?'checked':''}></label>`).join(''))).join('')],
+info:()=>['實用資訊','行李、小費、穿著與回台規定',info.map(([h,a])=>grp(h,txt(a))).join('')],
+offline:()=>['離線使用','出發前用飛航模式測一次',`<div class="grp"><div class="cell" data-off>${offText()}</div></div>${standalone()?'':grp('加到主畫面',txt(['1. 用 Safari 開這個網址。','2. 點分享按鈕，選「加入主畫面」。','3. 有網路時，從主畫面圖示打開，停在畫面上等圖片存完。約 16 MB，建議用 Wi-Fi。']))}${grp('測試',txt(['開飛航模式並關掉 Wi-Fi，把旅遊書從背景滑掉，再從圖示打開。能看到照片就沒問題。']))}`],
+backup:()=>['備份筆記','筆記和時間只存在這支手機',`<p class="lead">刪掉主畫面圖示，內容可能會一起消失，建議偶爾匯出。</p><button class="btn wide" data-export>匯出文字</button><div id="ex"></div>`],
+credits:()=>['圖片來源','Wikimedia Commons 的自由授權作品',`<p class="lead">照片已縮小尺寸並重新壓縮，連結需連網開啟。採 CC BY-SA 授權的圖片，縮小後的版本也依相同授權提供。</p><div class="grp">${[...new Map(Object.values(IM).map(i=>[i.f,i])).values()].map(i=>`<div class="cell cr"><img src="img/${i.f}" width="48" height="48" alt="" loading="lazy"><span class="tx">${cred(i)}</span></div>`).join('')}</div>`]};
+const vTools=k=>{if(T[k]){const[t,s,h]=T[k]();return{title:t,html:head(t,s)+`<div class="p">${h}</div>`}}
+return{root:1,title:'工具',html:`${head('工具','旅途中的行囊')}<div class="p">${grp('',link('#/tools/sos','phone','緊急聯絡','領隊、保險與駐外單位','red'))}${grp('出發前',link('#/tools/pack','bag','打包清單',pkText())+link('#/tools/offline','cloud','離線使用',off=='ok'?'已存到這支手機':'還沒存好'))}${grp('旅途中',link('#/tools/flights','plane','航班','6 段航程')+link('#/tools/info','info','實用資訊','行李、小費、穿著、退稅'))}${grp('其他',link('#/tools/backup','share','備份筆記')+link('#/tools/credits','photo','圖片來源'))}</div>`}};
 function exportText(){let o='我的埃及旅行筆記\n';for(const d of days){const w=['wake','bf','meet'].map((k,i)=>st.f[`d${d.d}.${k}`]&&['晨喚','早餐','集合'][i]+' '+st.f[`d${d.d}.${k}`]).filter(Boolean).join('、'),n=st.f[`d${d.d}.note`];if(w||n)o+=`\n第 ${d.d} 天 ${md(d.date)} ${d.title}\n${[w,n].filter(Boolean).join('\n')}\n`}
 for(const s of sites){const n=st.f['s.'+s.id];if(n)o+=`\n${s.name}\n${n}\n`}
 const c=[['c.leader','領隊'],['c.tw','台灣聯絡人'],['c.ins','保險']].filter(([k])=>st.f[k]).map(([k,l])=>`${l}：${st.f[k]}`).join('\n');if(c)o+=`\n聯絡\n${c}\n`;
 const fv=sites.filter(s=>st.fav[s.id]).map(s=>s.name).join('、'),se=sites.filter(s=>st.seen[s.id]).map(s=>s.name).join('、');if(fv)o+=`\n收藏：${fv}\n`;if(se)o+=`\n看過：${se}\n`;return o}
-/* 路由 */
-const pos={};let cur='';
-function render(){const h=location.hash||'#/day/'+curDay(),[,v,a]=h.split('/');if(cur)pos[cur]=scrollY;
-const x=v=='site'?vSite(a):v=='sites'?vSites():v=='map'?vMap():v=='gods'?vGods(a):v=='credits'?vCred():v=='tools'?vTools():vDay(+a||curDay());
-main.innerHTML=x.html;document.title=x.title+'｜埃及旅遊書';
-document.querySelectorAll('nav.tabs a').forEach(e=>e.dataset.t==x.tab?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));
-const r=$('.rod [aria-current]');if(r)r.parentNode.scrollLeft=r.offsetLeft-r.parentNode.offsetLeft-r.parentNode.clientWidth/2+26;
-if(v=='map'&&cy>=0)$(`[data-city="${cy}"]`).classList.add('on');
-const cc=$('.stick [aria-current]');if(cc)cc.parentNode.scrollLeft=cc.offsetLeft-60;
-scrollTo(0,v=='sites'||v=='map'||v=='gods'?pos[h]||0:0);cur=h;main.focus({preventScroll:true})}
-addEventListener('hashchange',render);
+/* 導覽：每個分頁各有自己的路徑堆疊與捲動位置 */
+const tabs=['day','sites','map','gods','tools'],stacks={},pos={};let tab='day',trail=[],cur='',mode='';
+const norm=h=>{h=h||'';if(!/^#\/(day|sites|site|map|gods|tools|credits)/.test(h)||h=='#/day/0'||h=='#/day')return'#/day/'+curDay();return h=='#/credits'?'#/tools/credits':h};
+const rootTab=h=>{const v=h.split('/')[1];return v=='site'?null:v};
+const isRoot=h=>/^#\/(day\/\d+|sites|map|gods|tools)$/.test(h);
+const view=h=>{const[,v,a]=h.split('/');return v=='site'?vSite(a):v=='sites'?vSites():v=='map'?vMap():v=='gods'?vGods(a):v=='tools'?vTools(a):vDay(+a||curDay())};
+function render(){const h=norm(location.hash),k=()=>tab+h;if(cur)pos[cur]=scrollY;document.querySelectorAll('dialog').forEach(d=>d.close());
+let dir=mode||'push';
+if(!mode&&trail.length>1&&trail[trail.length-2]==h)dir='swipe';
+if(dir=='swipe'||dir=='back')trail.pop();else if(dir=='replace')trail[trail.length-1]=h;else if(trail[trail.length-1]!=h)trail.push(h);
+if(dir=='swipe'&&!rootTab(h)){const o=tabs.find(n=>stacks[n]?.at(-1)==h);if(o)tab=o}
+if(dir!='tab'){const rt=rootTab(h);if(isRoot(h)){if(rt!=tab)dir='tab';tab=rt;stacks[tab]=[h]}else{let s=stacks[tab];if(rt&&rt!=tab){tab=rt;s=stacks[tab]}if(!s)s=stacks[tab]=[tab=='day'?'#/day/'+curDay():'#/'+tab];const i=s.lastIndexOf(h);if(i>=0)s.length=i+1;else s.push(h)}}
+const s=stacks[tab]||(stacks[tab]=[h]),up=s[s.length-2];const m=/^#\/day\/(\d+)/.exec(s[0]);vSite.day=m?+m[1]:0;
+const x=view(h);main.innerHTML=x.html;document.title=x.title+'｜埃及旅遊書';
+$('.nb').innerHTML=`<span class="l">${up?`<button data-back aria-label="返回${view(up).title}">${ic(I.back)}<span>${view(up).title}</span></button>`:''}</span><b aria-hidden="true">${x.title}</b><span class="r">${x.act||''}</span>`;
+document.querySelectorAll('nav.tabs a').forEach(e=>e.dataset.t==tab?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));
+const r=$('.days [aria-current]');if(r)r.parentNode.scrollLeft=r.offsetLeft-r.parentNode.clientWidth/2+29;
+if(h=='#/map'&&cy>=0)$(`[data-city="${cy}"]`).classList.add('on');
+main.classList.remove('push','back');if(cur&&(dir=='push'&&!isRoot(h)||dir=='back')){void main.offsetWidth;main.classList.add(dir)}
+cur=k();scrollTo(0,dir=='replace'||dir=='push'&&!isRoot(h)?0:pos[cur]||0);mode='';bar();main.focus({preventScroll:true})}
+const bar=()=>{const e=main.querySelector('h1');$('.nb').classList.toggle('on',!!e&&e.getBoundingClientRect().bottom<$('.nb').offsetHeight+4)};
+addEventListener('scroll',bar,{passive:true});addEventListener('hashchange',render);main.addEventListener('animationend',()=>main.classList.remove('push','back'));
+const go=(h,m)=>{if(norm(location.hash)==h){mode='';return}mode=m;if(m=='replace'||m=='back')location.replace(h);else location.hash=h};
+function back(){const s=stacks[tab],up=s[s.length-2];if(!up)return;if(trail[trail.length-2]==up){mode='back';history.back()}else{trail.splice(-1,0,up);go(up,'back')}}
 document.addEventListener('click',e=>{const t=s=>e.target.closest(s);let b;
-if(b=t('[data-day]'))location.hash='#/day/'+b.dataset.day;
-else if(b=t('[data-img]'))openImg(b.dataset.img,b);else if(b=t('[data-close]'))b.closest('dialog').close();
-else if(b=t('[data-fav]')){const on=flip(st.fav,b.dataset.fav);b.setAttribute('aria-pressed',on);if('word'in b.dataset)b.textContent=on?'取消收藏':'收藏'}
-else if(b=t('[data-seen]')){const on=flip(st.seen,b.dataset.seen);b.setAttribute('aria-pressed',on);b.textContent=on?'已看過，取消標記':'標記為已看'}
-else if(b=t('[data-ar]')){ar=+b.dataset.ar;document.querySelectorAll('[data-ar]').forEach(x=>x.setAttribute('aria-pressed',x==b));$('#hits').innerHTML=hitHTML()}
+if(b=t('nav.tabs a')){e.preventDefault();const n=b.dataset.t,s=stacks[n];if(n==tab){if(s.length>1){s.length=1;go(s[0],'push')}else if(scrollY>4)scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});else if(n=='day')go('#/day/'+curDay(),'replace')}else{const h=s?s[s.length-1]:n=='day'?'#/day/'+curDay():'#/'+n;pos[cur]=scrollY;cur='';tab=n;stacks[n]=s||[h];go(h,'tab')}}
+else if(t('[data-back]'))back();
+else if(b=t('[data-day]'))go('#/day/'+b.dataset.day,'replace');
+else if(b=t('[data-img]'))openImg(b.dataset.img,b);else if(b=t('[data-god]'))openGod(b.dataset.god,b);else if(b=t('[data-king]'))openKing(b.dataset.king,b);
+else if(b=t('[data-close]'))shut(b.closest('dialog'));
+else if(b=t('[data-fav]')){const on=flip(st.fav,b.dataset.fav);b.setAttribute('aria-pressed',on);toast(on?'已收藏':'已取消收藏')}
+else if(b=t('[data-seen]')){const on=flip(st.seen,b.dataset.seen);b.setAttribute('aria-pressed',on);b.textContent=on?'已看過，取消標記':'標記為已看';toast(on?'已標記為看過':'已取消標記')}
+else if(b=t('[data-seg]')){const i=+b.dataset.seg,g=b.parentNode;g.style.setProperty('--i',i);g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x==b));if($('#sb')){const id=location.hash.split('/')[2];segs[id]=i;$('#sb').innerHTML=siteBody(S[id]);const top=g.getBoundingClientRect().top-$('.nb').offsetHeight;if(top<=8)scrollTo(0,$('#sb').getBoundingClientRect().top+scrollY-$('.nb').offsetHeight-g.offsetHeight-12)}else{ar=i;$('#hits').innerHTML=hitHTML()}}
 else if(b=t('[data-city]'))pick(b);
-else if(t('[data-export]')){const x=exportText();$('#ex').innerHTML=`<textarea readonly style="margin-top:12px;min-height:200px" aria-label="匯出的文字">${esc(x)}</textarea>${navigator.share?'<button class="btn alt" data-share>分享或存到備忘錄</button>':'<p>長按全選後複製。</p>'}`}
+else if(t('[data-export]')){$('#ex').innerHTML=`<textarea readonly class="grp memo" style="min-height:200px" aria-label="匯出的文字">${esc(exportText())}</textarea>${navigator.share?'<button class="btn wide alt" data-share>分享或存到備忘錄</button>':'<p class="gf">長按全選後複製。</p>'}`}
 else if(t('[data-share]'))navigator.share({title:'我的埃及旅行筆記',text:exportText()}).catch(()=>{})});
 function pick(b){cy=+b.dataset.city;document.querySelectorAll('[data-city]').forEach(x=>x.classList.toggle('on',x==b));$('#city').innerHTML=cityHTML()}
-document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-city]');if(b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(b)}});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-city]');if(b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(b)}const g=e.target.closest?.('[data-seg]');if(g&&/^Arrow(Left|Right)$/.test(e.key)){const n=e.key=='ArrowLeft'?g.previousElementSibling:g.nextElementSibling;n?.focus();n?.click()}if(e.target.id=='q'&&e.key=='Enter')e.target.blur()});
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='q'){q=t.value;$('#hits').innerHTML=hitHTML()}else if(t.dataset.f){if(t.value)st.f[t.dataset.f]=t.value;else delete st.f[t.dataset.f];save()}});
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d.chk)flip(st.chk,d.chk);if(d.pack){flip(st.pack,d.pack);$('#pk').textContent=pkText()}});
 /* 隔天重新打開時換到當天 */
-let last=todayStr();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayStr()!=last){last=todayStr();if(/^#\/day|^$/.test(location.hash)){location.hash='#/day/'+curDay();render()}}});
-render();
+let last=todayStr();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayStr()!=last){last=todayStr();if(tab=='day'&&stacks.day.length==1)go('#/day/'+curDay(),'replace')}});
+history.scrollRestoration='manual';render();

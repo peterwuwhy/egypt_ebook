@@ -1,10 +1,10 @@
 import json,re,zipfile,html,datetime
 D=json.load(open('data.json'));T=D['trip'];S={s['id']:s for s in D['sites']};e=html.escape
-V={'--bg':'#ffffff','--ink':'#14263b','--mut':'#51647a','--stone':'#d3dcdb','--fai':'#0b7480','--soft':'#e9f0f0','--och':'#e8ad33','--red':'#a0341f','--line':'#c9d3d6'}
+V={'--bg':'#ffffff','--card':'#ffffff','--ink':'#14263b','--mut':'#51647a','--stone':'#d3dcdb','--fai':'#0b7480','--soft':'#e9f0f0','--och':'#e8ad33','--red':'#a0341f','--line':'#c9d3d6'}
 sv=lambda c:re.sub(r'var\((--\w+)\)',lambda m:V[m[1]],c)
 src=open('src/style.css').read()
-dg=''.join(l for l in re.findall(r'\.dg [^{}]+\{[^}]*\}',src));rt=''.join(re.findall(r'\.(?:route|city)[^{}]*\{[^}]*\}',src))
-rt=''.join(m for m in re.findall(r'\.(?:route|city)[^{}\n]*\{[^}]*\}',src))
+dg="".join(re.findall(r"\.dg [^{}]+\{[^}]*\}",src))
+rt=''.join(re.findall(r'^\.(?:route|city)[ .{][^{}\n]*\{[^}]*\}|(?<=\})\.(?:route|city)[ .{][^{}\n]*\{[^}]*\}',src,re.M))
 CSS='body{line-height:1.75}h1{font-size:1.6em;line-height:1.3;margin-bottom:.2em}h2{font-size:1.25em;margin-top:1.6em}h3{margin-bottom:.2em}.w{color:#0b7480;font-weight:bold}.lead{font-size:1.1em;border-left:4px solid #e8ad33;padding-left:.8em}.box{border:1px solid #c9d3d6;padding:.5em 1em;margin:1em 0}.en,.src{color:#667788;font-size:.88em}td{border-top:1px solid #c9d3d6;padding:.4em .6em .4em 0;vertical-align:top}svg{width:100%;height:auto}figure{margin:.8em 0}img{max-width:100%;height:auto}figcaption{font-size:.85em;color:#667788}'+sv(dg)+sv(rt)
 IM=D['images'];MORE=D['more'];used=set()
 def pic(k):
